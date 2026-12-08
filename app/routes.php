@@ -24,6 +24,10 @@ Flight::route('GET /clients', function () use ($clientController) {
     $clientController->index();
 });
 
+Flight::route('GET /clients/@id', function ($id) use ($clientController) {
+    $clientController->detail($id);
+});
+
 Flight::route('GET /test-session', function () {
     if (session_status() == PHP_SESSION_NONE) {
         session_start();

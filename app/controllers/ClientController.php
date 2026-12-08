@@ -112,4 +112,58 @@ class ClientController
             "messageSucces" => $messageSucces
         ));
     }
+
+    public function detail($id)
+    {
+        if (session_status() == PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION["utilisateur"]) || !isset($_SESSION["utilisateur"]["id"])) {
+            Flight::redirect("/connexion");
+            return;
+        }
+
+        $role = "utilisateur";
+        if (isset($_SESSION["utilisateur"]["role"])) {
+            $role = $_SESSION["utilisateur"]["role"];
+        }
+
+        $idNum = (int) $id;
+        if ($idNum <= 0) {
+            Flight::response()->status(404);
+            Flight::render("clients/introuvable", array("message" => "Client introuvable."));
+            return;
+        }
+
+        $erreur = "";
+        $client = null;
+        $commandes = array();
+
+        try {
+            $client = $this->clientRepo->trouverParId($idNum);
+            if ($client === null) {
+                Flight::response()->status(404);
+                Flight::render("clients/introuvable", array("message" => "Ce client n'existe pas."));
+                return;
+            }
+
+            if (!empty($client["supprime_le"]) && $role != "gestionnaire" && $role != "administrateur") {
+                Flight::response()->status(404);
+                Flight::render("clients/introuvable", array("message" => "Ce client n'est plus disponible."));
+                return;
+            }
+
+            $commandes = $this->clientRepo->listerCommandesClient($idNum);
+        } catch (Exception $e) {
+            $erreur = "Impossible d'afficher le detail du client pour le moment.";
+        }
+
+        Flight::render("clients/detail", array(
+            "client" => $client,
+            "commandes" => $commandes,
+            "role" => $role,
+            "erreur" => $erreur
+        ));
+    }
 }

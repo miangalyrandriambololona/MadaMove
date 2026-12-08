@@ -79,4 +79,29 @@ class ClientRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+    public function trouverParId($id)
+    {
+        $sql = "SELECT id, nom_complet, telephone, email, adresse, notes, supprime_le, date_creation FROM clients WHERE id = :id LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":id", (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $client = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($client === false) {
+            return null;
+        }
+
+        return $client;
+    }
+
+    public function listerCommandesClient($clientId)
+    {
+        $sql = "SELECT id, date_commande, statut, montant_total, notes FROM commandes WHERE client_id = :client_id ORDER BY id DESC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":client_id", (int) $clientId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
