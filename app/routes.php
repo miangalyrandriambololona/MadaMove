@@ -1,8 +1,36 @@
 <?php
+
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
+require_once __DIR__ . '/repositories/ClientRepository.php';
+require_once __DIR__ . '/controllers/ClientController.php';
 
-Flight::route('GET /', ['AuthController', 'hello']);
-Flight::route('GET /hello', ['AuthController', 'hello']);
+$pdo = Flight::get('db');
+$clientRepo = new ClientRepository($pdo);
+$clientController = new ClientController($clientRepo);
+
+Flight::route('GET /hello', function () {
+    $controller = new AuthController();
+    $controller->hello();
+});
+
+Flight::route('GET /', function () use ($clientController) {
+    $clientController->index();
+});
+
+Flight::route('GET /clients', function () use ($clientController) {
+    $clientController->index();
+});
+
+Flight::route('GET /test-session', function () {
+    if (session_status() == PHP_SESSION_NONE) {
+        session_start();
+    }
+    $_SESSION['utilisateur'] = array(
+        'id' => 1,
+        'role' => 'gestionnaire'
+    );
+    Flight::redirect('/clients');
+});
