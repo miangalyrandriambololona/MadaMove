@@ -104,4 +104,30 @@ class ClientRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+    public function creerClient($donnees)
+    {
+        $sql = "INSERT INTO clients (nom_complet, telephone, email, adresse, notes, date_creation) VALUES (:nom_complet, :telephone, :email, :adresse, :notes, datetime('now'))";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":nom_complet", (string) $donnees["nom_complet"], PDO::PARAM_STR);
+        $stmt->bindValue(":telephone", (string) $donnees["telephone"], PDO::PARAM_STR);
+        $stmt->bindValue(":email", (string) $donnees["email"], PDO::PARAM_STR);
+        $stmt->bindValue(":adresse", (string) $donnees["adresse"], PDO::PARAM_STR);
+        $stmt->bindValue(":notes", (string) $donnees["notes"], PDO::PARAM_STR);
+        $stmt->execute();
+
+        return (int) $this->db->lastInsertId();
+    }
+public function clientExisteDeja($nomComplet, $telephone, $email, $adresse)
+    {
+        $sql = "SELECT id FROM clients WHERE supprime_le IS NULL AND LOWER(nom_complet) = LOWER(:nom_complet) AND telephone = :telephone AND LOWER(email) = LOWER(:email) AND LOWER(adresse) = LOWER(:adresse) LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":nom_complet", (string) $nomComplet, PDO::PARAM_STR);
+        $stmt->bindValue(":telephone", (string) $telephone, PDO::PARAM_STR);
+        $stmt->bindValue(":email", (string) $email, PDO::PARAM_STR);
+        $stmt->bindValue(":adresse", (string) $adresse, PDO::PARAM_STR);
+        $stmt->execute();
+
+        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $ligne !== false;
+    }
 }

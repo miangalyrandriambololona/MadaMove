@@ -19,7 +19,13 @@ Flight::route('GET /hello', function () {
 Flight::route('GET /', function () use ($clientController) {
     $clientController->index();
 });
+Flight::route('GET /clients/nouveau', function () use ($clientController) {
+    $clientController->formulaireCreation();
+});
 
+Flight::route('POST /clients', function () use ($clientController) {
+    $clientController->enregistrerCreation();
+});
 Flight::route('GET /clients', function () use ($clientController) {
     $clientController->index();
 });

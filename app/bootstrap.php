@@ -20,5 +20,3 @@ function db()
 }
 
 require_once __DIR__ . '/routes.php';
-
-Flight::start();
