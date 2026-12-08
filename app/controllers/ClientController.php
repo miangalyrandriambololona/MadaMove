@@ -49,12 +49,19 @@ class ClientController
             $sens = $_GET["sens"];
         }
 
+        $parPage = 10;
+        if (isset($_GET["par_page"])) {
+            $choixParPage = (int) $_GET["par_page"];
+            if ($choixParPage == 2 || $choixParPage == 5 || $choixParPage == 10 || $choixParPage == 20 || $choixParPage == 50) {
+                $parPage = $choixParPage;
+            }
+        }
+
         $page = 1;
         if (isset($_GET["page"]) && (int) $_GET["page"] > 0) {
             $page = (int) $_GET["page"];
         }
 
-        $parPage = 10;
         $erreur = "";
         $clients = array();
         $total = 0;
@@ -75,6 +82,13 @@ class ClientController
             $erreur = "Impossible d'afficher la liste des clients pour le moment.";
         }
 
+        $debutAffichage = 0;
+        $finAffichage = 0;
+        if ($total > 0) {
+            $debutAffichage = (($page - 1) * $parPage) + 1;
+            $finAffichage = $debutAffichage + count($clients) - 1;
+        }
+
         $messageSucces = "";
         if (isset($_SESSION["flash_succes"])) {
             $messageSucces = $_SESSION["flash_succes"];
@@ -88,8 +102,11 @@ class ClientController
             "tri" => $tri,
             "sens" => $sens,
             "page" => $page,
+            "parPage" => $parPage,
             "total" => $total,
             "totalPages" => $totalPages,
+            "debutAffichage" => $debutAffichage,
+            "finAffichage" => $finAffichage,
             "role" => $role,
             "erreur" => $erreur,
             "messageSucces" => $messageSucces

@@ -50,11 +50,23 @@ $estResponsable = ($role == "gestionnaire" || $role == "administrateur");
             <option value="DESC" <?php if (strtoupper($sens) == "DESC") echo "selected"; ?>>Decroissant</option>
         </select>
 
+        <select name="par_page">
+            <option value="2" <?php if ($parPage == 2) echo "selected"; ?>>2 par page</option>
+            <option value="5" <?php if ($parPage == 5) echo "selected"; ?>>5 par page</option>
+            <option value="10" <?php if ($parPage == 10) echo "selected"; ?>>10 par page</option>
+            <option value="20" <?php if ($parPage == 20) echo "selected"; ?>>20 par page</option>
+            <option value="50" <?php if ($parPage == 50) echo "selected"; ?>>50 par page</option>
+        </select>
+
         <button type="submit">Valider</button>
         <a href="/clients">Reinitialiser</a>
     </form>
 
-    <p>Total : <?= (int) $total ?> client(s)</p>
+    <?php if ($total > 0): ?>
+        <p>Affichage de <?= (int) $debutAffichage ?> a <?= (int) $finAffichage ?> sur <?= (int) $total ?> client(s) (Page <?= (int) $page ?> / <?= (int) $totalPages ?>)</p>
+    <?php else: ?>
+        <p>Total : 0 client(s)</p>
+    <?php endif; ?>
 
     <?php if ($erreur != ""): ?>
         <div>
@@ -70,22 +82,22 @@ $estResponsable = ($role == "gestionnaire" || $role == "administrateur");
             <thead>
                 <tr>
                     <th>
-                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "nom_complet", "sens" => $sensSuivantNom, "page" => $page))) ?>">
+                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "nom_complet", "sens" => $sensSuivantNom, "par_page" => $parPage, "page" => $page))) ?>">
                             Nom complet
                         </a>
                     </th>
                     <th>
-                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "telephone", "sens" => $sensSuivantTel, "page" => $page))) ?>">
+                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "telephone", "sens" => $sensSuivantTel, "par_page" => $parPage, "page" => $page))) ?>">
                             Telephone
                         </a>
                     </th>
                     <th>
-                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "adresse", "sens" => $sensSuivantAdresse, "page" => $page))) ?>">
+                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "adresse", "sens" => $sensSuivantAdresse, "par_page" => $parPage, "page" => $page))) ?>">
                             Adresse
                         </a>
                     </th>
                     <th>
-                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "date_creation", "sens" => $sensSuivantDate, "page" => $page))) ?>">
+                        <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => "date_creation", "sens" => $sensSuivantDate, "par_page" => $parPage, "page" => $page))) ?>">
                             Date
                         </a>
                     </th>
@@ -115,8 +127,14 @@ $estResponsable = ($role == "gestionnaire" || $role == "administrateur");
 
         <?php if ($totalPages > 1): ?>
             <div>
+                <?php if ($page > 1): ?>
+                    <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => $tri, "sens" => $sens, "par_page" => $parPage, "page" => $page - 1))) ?>">
+                        Precedent
+                    </a>
+                <?php endif; ?>
+
                 <?php for ($p = 1; $p <= $totalPages; $p++): ?>
-                    <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => $tri, "sens" => $sens, "page" => $p))) ?>">
+                    <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => $tri, "sens" => $sens, "par_page" => $parPage, "page" => $p))) ?>">
                         <?php if ($p == $page): ?>
                             <strong>[<?= $p ?>]</strong>
                         <?php else: ?>
@@ -124,6 +142,12 @@ $estResponsable = ($role == "gestionnaire" || $role == "administrateur");
                         <?php endif; ?>
                     </a>
                 <?php endfor; ?>
+
+                <?php if ($page < $totalPages): ?>
+                    <a href="<?= h(urlListe(array("q" => $recherche, "etat" => $etat, "tri" => $tri, "sens" => $sens, "par_page" => $parPage, "page" => $page + 1))) ?>">
+                        Suivant
+                    </a>
+                <?php endif; ?>
             </div>
         <?php endif; ?>
     <?php endif; ?>
