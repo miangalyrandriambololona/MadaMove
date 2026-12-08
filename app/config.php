@@ -1,6 +1,7 @@
 <?php
-define('DB_HOST', 'localhost');
-define('DB_NAME', 'tp_validation');
-define('DB_USER', 'root');
-define('DB_PASS', '');
-define('DB_CHARSET', 'utf8mb4');
+
+declare(strict_types=1);
+
+return [
+    'chemin_base_sqlite' => __DIR__ . '/../database/madamove.sqlite',
+];
