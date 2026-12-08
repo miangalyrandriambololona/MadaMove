@@ -130,4 +130,31 @@ public function clientExisteDeja($nomComplet, $telephone, $email, $adresse)
         $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
         return $ligne !== false;
     }
+    public function autreClientExisteDeja($idExclu, $nomComplet, $telephone, $email, $adresse)
+    {
+        $sql = "SELECT id FROM clients WHERE supprime_le IS NULL AND id != :id AND LOWER(TRIM(nom_complet)) = LOWER(TRIM(:nom_complet)) AND TRIM(telephone) = TRIM(:telephone) AND LOWER(TRIM(COALESCE(email, ''))) = LOWER(TRIM(:email)) AND LOWER(TRIM(adresse)) = LOWER(TRIM(:adresse)) LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":id", (int) $idExclu, PDO::PARAM_INT);
+        $stmt->bindValue(":nom_complet", (string) $nomComplet, PDO::PARAM_STR);
+        $stmt->bindValue(":telephone", (string) $telephone, PDO::PARAM_STR);
+        $stmt->bindValue(":email", (string) $email, PDO::PARAM_STR);
+        $stmt->bindValue(":adresse", (string) $adresse, PDO::PARAM_STR);
+        $stmt->execute();
+
+        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
+        return $ligne !== false;
+    }
+
+    public function modifierClient($id, $donnees)
+    {
+        $sql = "UPDATE clients SET nom_complet = :nom_complet, telephone = :telephone, email = :email, adresse = :adresse, notes = :notes WHERE id = :id";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":id", (int) $id, PDO::PARAM_INT);
+        $stmt->bindValue(":nom_complet", (string) $donnees["nom_complet"], PDO::PARAM_STR);
+        $stmt->bindValue(":telephone", (string) $donnees["telephone"], PDO::PARAM_STR);
+        $stmt->bindValue(":email", (string) $donnees["email"], PDO::PARAM_STR);
+        $stmt->bindValue(":adresse", (string) $donnees["adresse"], PDO::PARAM_STR);
+        $stmt->bindValue(":notes", (string) $donnees["notes"], PDO::PARAM_STR);
+        return $stmt->execute();
+    }
 }
