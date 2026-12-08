@@ -115,7 +115,7 @@ $estResponsable = ($role == "gestionnaire" || $role == "administrateur");
                             <a href="/clients/<?= (int) $client["id"] ?>">Detail</a>
                             <a href="/clients/<?= (int) $client["id"] ?>/modifier">Modifier</a>
                             <?php if ($estResponsable && empty($client["supprime_le"])): ?>
-                                <form method="POST" action="/clients/<?= (int) $client["id"] ?>/supprimer" style="display:inline;">
+                                <form method="POST" action="/clients/<?= (int) $client["id"] ?>/supprimer" onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');" style="display:inline;">
                                     <button type="submit">Supprimer</button>
                                 </form>
                             <?php endif; ?>

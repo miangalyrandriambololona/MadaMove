@@ -40,8 +40,7 @@ $peutGerer = ($role == "gestionnaire" || $role == "administrateur");
         <div>
             <a href="/clients/<?= (int) $client["id"] ?>/modifier">Modifier</a>
             <?php if ($peutGerer && !$estArchive): ?>
-                <form method="POST" action="/clients/<?= (int) $client["id"] ?>/supprimer" style="display:inline;">
-                    <button type="submit">Supprimer</button>
+                <form method="POST" action="/clients/<?= (int) $client["id"] ?>/supprimer" onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');" style="display:inline;">                    <button type="submit">Supprimer</button>
                 </form>
             <?php endif; ?>
         </div>

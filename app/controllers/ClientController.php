@@ -533,4 +533,57 @@ public function enregistrerCreation()
             return;
         }
     } 
+    public function supprimer($id)
+    {
+        if (session_status() == PHP_SESSION_NONE) {
+            session_start();
+        }
+
+        if (!isset($_SESSION["utilisateur"]) || !isset($_SESSION["utilisateur"]["id"])) {
+            Flight::redirect("/connexion");
+            return;
+        }
+
+        $role = "utilisateur";
+        if (isset($_SESSION["utilisateur"]["role"])) {
+            $role = $_SESSION["utilisateur"]["role"];
+        }
+
+        if ($role != "gestionnaire" && $role != "administrateur") {
+            Flight::response()->status(403);
+            Flight::render("clients/introuvable", array("message" => "Action non autorisee."));
+            return;
+        }
+
+        $idNum = (int) $id;
+        if ($idNum <= 0) {
+            Flight::response()->status(404);
+            Flight::render("clients/introuvable", array("message" => "Client introuvable."));
+            return;
+        }
+
+        try {
+            $client = $this->clientRepo->trouverParId($idNum);
+            if ($client === null) {
+                Flight::response()->status(404);
+                Flight::render("clients/introuvable", array("message" => "Ce client n'existe pas."));
+                return;
+            }
+
+            if (!empty($client["supprime_le"])) {
+                $_SESSION["flash_succes"] = "Ce client est deja archive.";
+                Flight::redirect("/clients");
+                return;
+            }
+
+            $this->clientRepo->supprimerClient($idNum);
+            $_SESSION["flash_succes"] = "Le client a bien ete supprime.";
+            Flight::redirect("/clients");
+            return;
+        } catch (Exception $e) {
+            $_SESSION["flash_succes"] = "";
+            Flight::redirect("/clients/" . $idNum);
+            return;
+        }
+    }
 }

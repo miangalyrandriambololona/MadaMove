@@ -157,4 +157,11 @@ public function clientExisteDeja($nomComplet, $telephone, $email, $adresse)
         $stmt->bindValue(":notes", (string) $donnees["notes"], PDO::PARAM_STR);
         return $stmt->execute();
     }
+    public function supprimerClient($id)
+    {
+        $sql = "UPDATE clients SET supprime_le = datetime('now') WHERE id = :id AND supprime_le IS NULL";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":id", (int) $id, PDO::PARAM_INT);
+        return $stmt->execute();
+    }
 }

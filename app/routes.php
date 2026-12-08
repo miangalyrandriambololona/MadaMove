@@ -46,3 +46,4 @@ Flight::route('GET /test-session', function () {
 });
 Flight::route("GET /clients/@id/modifier", array($clientController, "formulaireModification"));
 Flight::route("POST /clients/@id/modifier", array($clientController, "enregistrerModification"));
+Flight::route("POST /clients/@id/supprimer", array($clientController, "supprimer"));
