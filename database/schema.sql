@@ -1,64 +1,41 @@
+
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS reservations;
+DROP TABLE IF EXISTS trajets;
+DROP TABLE IF EXISTS statuts;
+DROP TABLE IF EXISTS utilisateurs;
 
-CREATE TABLE IF NOT EXISTS utilisateurs (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom_complet TEXT NOT NULL,
-    email TEXT NOT NULL UNIQUE,
+CREATE TABLE utilisateurs (
+    id                INTEGER PRIMARY KEY AUTOINCREMENT,
+    nom               TEXT NOT NULL,
+    email             TEXT NOT NULL UNIQUE,
     mot_de_passe_hash TEXT NOT NULL,
-    role TEXT NOT NULL DEFAULT 'utilisateur',
-    actif INTEGER NOT NULL DEFAULT 1,
-    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+    role              TEXT NOT NULL DEFAULT 'utilisateur'
+                      CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur'))
 );
 
-CREATE TABLE IF NOT EXISTS clients (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom_complet TEXT NOT NULL,
-    telephone TEXT NOT NULL,
-    email TEXT NOT NULL DEFAULT '',
-    adresse TEXT NOT NULL DEFAULT '',
-    notes TEXT NOT NULL DEFAULT '',
-    supprime_le TEXT DEFAULT NULL,
-    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    date_modification TEXT DEFAULT NULL
+CREATE TABLE statuts (
+    id      INTEGER PRIMARY KEY,
+    libelle TEXT NOT NULL UNIQUE
 );
 
-CREATE TABLE IF NOT EXISTS categories (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    nom TEXT NOT NULL UNIQUE,
-    description TEXT NOT NULL DEFAULT ''
+CREATE TABLE trajets (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    depart        TEXT    NOT NULL,
+    destination   TEXT    NOT NULL,
+    date_depart   TEXT    NOT NULL,                  -- 'YYYY-MM-DD HH:MM:SS'
+    prix          INTEGER NOT NULL CHECK (prix >= 0),
+    nombre_places INTEGER NOT NULL CHECK (nombre_places > 0)
 );
 
-CREATE TABLE IF NOT EXISTS produits (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    categorie_id INTEGER NOT NULL,
-    nom_produit TEXT NOT NULL,
-    prix_unitaire INTEGER NOT NULL DEFAULT 0,
-    actif INTEGER NOT NULL DEFAULT 1,
-    date_creation TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    FOREIGN KEY (categorie_id) REFERENCES categories(id) ON DELETE RESTRICT
-);
-
-CREATE TABLE IF NOT EXISTS commandes (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    client_id INTEGER NOT NULL,
-    utilisateur_id INTEGER DEFAULT NULL,
-    date_commande TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    statut TEXT NOT NULL DEFAULT 'en_attente',
-    montant_total INTEGER NOT NULL DEFAULT 0,
-    notes TEXT NOT NULL DEFAULT '',
-    FOREIGN KEY (client_id) REFERENCES clients(id) ON DELETE RESTRICT,
-    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
-);
-
-CREATE TABLE IF NOT EXISTS lignes_commande (
-    id INTEGER PRIMARY KEY AUTOINCREMENT,
-    commande_id INTEGER NOT NULL,
-    produit_id INTEGER NOT NULL,
-    quantite INTEGER NOT NULL DEFAULT 1,
-    prix_unitaire INTEGER NOT NULL DEFAULT 0,
-    total_ligne INTEGER NOT NULL DEFAULT 0,
-    notes TEXT NOT NULL DEFAULT '',
-    FOREIGN KEY (commande_id) REFERENCES commandes(id) ON DELETE CASCADE,
-    FOREIGN KEY (produit_id) REFERENCES produits(id) ON DELETE RESTRICT
+CREATE TABLE reservations (
+    id             INTEGER PRIMARY KEY AUTOINCREMENT,
+    utilisateur_id INTEGER NOT NULL,
+    trajet_id      INTEGER NOT NULL,
+    nb_places      INTEGER NOT NULL DEFAULT 1 CHECK (nb_places > 0),
+    statut_id      INTEGER NOT NULL DEFAULT 1,
+    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id),
+    FOREIGN KEY (trajet_id)      REFERENCES trajets(id),
+    FOREIGN KEY (statut_id)      REFERENCES statuts(id)
 );
