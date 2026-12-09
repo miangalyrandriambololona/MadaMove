@@ -18,6 +18,10 @@ Flight::route('GET /clients', function () use ($clientController) {
     $clientController->index();
 });
 
+Flight::route('GET /clients/@id:[0-9]+', function ($id) use ($clientController) {
+    $clientController->detail($id);
+});
+
 $userRepo = new UserRepository(db());
 $userService = new UserService($userRepo);
 $authController = new AuthController($userRepo, $userService);

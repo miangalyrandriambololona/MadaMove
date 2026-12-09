@@ -45,6 +45,7 @@ function numerosPages($page, $totalPages)
                 <tr>
                     <th>Nom</th>
                     <th>E-mail</th>
+                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -52,6 +53,7 @@ function numerosPages($page, $totalPages)
                     <tr>
                         <td><?= h($client["nom"]) ?></td>
                         <td><?= h($client["email"]) ?></td>
+                        <td><a href="/clients/<?= (int) $client["id"] ?>?page=<?= (int) $page ?>">Detail</a></td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

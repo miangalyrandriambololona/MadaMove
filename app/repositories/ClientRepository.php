@@ -29,4 +29,35 @@ class ClientRepository
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+
+        public function trouverParId($id)
+    {
+        $sql = "SELECT id, nom, email FROM utilisateurs WHERE id = :id AND role = 'utilisateur' LIMIT 1";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":id", (int) $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        $client = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($client === false) {
+            return null;
+        }
+
+        return $client;
+    }
+
+    
+    public function listerReservationsClient($clientId)
+    {
+        $sql = "SELECT r.id, r.nb_places, s.libelle AS statut, t.depart, t.destination, t.date_depart, t.prix, (t.prix * r.nb_places) AS montant
+                FROM reservations r
+                JOIN trajets t ON t.id = r.trajet_id
+                JOIN statuts s ON s.id = r.statut_id
+                WHERE r.utilisateur_id = :client_id
+                ORDER BY t.date_depart DESC, r.id DESC";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":client_id", (int) $clientId, PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
