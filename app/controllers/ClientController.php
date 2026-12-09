@@ -107,10 +107,95 @@ class ClientController
             "page" => $page
         ));
     }
-    
+
         private function afficherIntrouvable($message)
     {
         Flight::response()->status(404);
         Flight::render("erreurs/404", array("message" => $message));
+    }
+
+    private function ensureSession(): void
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) {
+            session_start();
+        }
+    }
+
+private function checkCanCreateClient(): void
+    {
+        $this->ensureSession();
+
+        // TODO (Étape authentification / autorisation) : vérifier $_SESSION['utilisateur']['role']
+        $role = $_SESSION['utilisateur']['role'] ?? 'utilisateur';
+        if (!in_array($role, ['utilisateur', 'gestionnaire', 'administrateur'], true)) {
+            Flight::halt(403, 'Accès refusé : droits insuffisants.');
+        }
+    }  
+
+
+    public function createForm(): void
+    {
+        $this->checkCanCreateClient();
+
+        $errors = $_SESSION['form_errors'] ?? [];
+        $old    = $_SESSION['form_old'] ?? [
+            'nom'       => '',
+            'telephone' => '',
+            'email'     => '',
+            'adresse'   => '',
+        ];
+        unset($_SESSION['form_errors'], $_SESSION['form_old']);
+
+        Flight::render('clients/create', [
+            'errors' => $errors,
+            'old'    => $old,
+        ]);
+    }
+
+    public function store(): void
+    {
+        $this->checkCanCreateClient();
+
+        $rawInput = Flight::request()->data->getData();
+
+        $validator = (new Validator($rawInput))
+            ->required('nom', 'Le nom du client est obligatoire.')
+            ->minLength('nom', 2, 'Le nom doit contenir au moins 2 caractères.')
+            ->maxLength('nom', 120, 'Le nom ne doit pas dépasser 120 caractères.')
+            ->required('telephone', 'Le numéro de téléphone est obligatoire.')
+            ->phone('telephone', 'Le téléphone doit contenir 10 chiffres et commencer par 033, 032, 034, 038 ou 020.')
+            ->email('email', 'L\'adresse e-mail n\'est pas valide.')
+            ->maxLength('email', 150, 'L\'adresse e-mail est trop longue.')
+            ->maxLength('adresse', 255, 'L\'adresse ne doit pas dépasser 255 caractères.');
+
+        if ($validator->fails()) {
+            $_SESSION['form_errors'] = $validator->errors();
+            $_SESSION['form_old'] = [
+                'nom'       => trim((string)($rawInput['nom'] ?? '')),
+                'telephone' => trim((string)($rawInput['telephone'] ?? '')),
+                'email'     => trim((string)($rawInput['email'] ?? '')),
+                'adresse'   => trim((string)($rawInput['adresse'] ?? '')),
+            ];
+            Flight::redirect('/clients/create');
+            return;
+        }
+
+        try {
+            $newId = $this->clientRepo->create($validator->sanitized());
+            $_SESSION['flash_success'] = 'Client créé avec succès.';
+            Flight::redirect('/clients/' . $newId);
+        } catch (Throwable $e) {
+            error_log('Erreur création client : ' . $e->getMessage());
+            $_SESSION['form_errors'] = [
+                'general' => 'Une erreur est survenue lors de l\'enregistrement.'
+            ];
+            $_SESSION['form_old'] = [
+                'nom'       => trim((string)($rawInput['nom'] ?? '')),
+                'telephone' => trim((string)($rawInput['telephone'] ?? '')),
+                'email'     => trim((string)($rawInput['email'] ?? '')),
+                'adresse'   => trim((string)($rawInput['adresse'] ?? '')),
+            ];
+            Flight::redirect('/clients/create');
+        }
     }
 }

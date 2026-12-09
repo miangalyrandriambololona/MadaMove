@@ -1,52 +1,90 @@
 <?php
-class Validator {
 
-  public static function normalizeTelephone($tel) {
-    return preg_replace('/\s+/', '', trim((string)$tel));
-  }
+class Validator
+{
+    private array $data;
+    private array $errors = [];
 
-  public static function validateRegister(array $input, UserRepository $repo = null) {
-    $errors = [
-      'nom' => '', 'prenom' => '', 'email' => '',
-      'password' => '', 'confirm_password' => '', 'telephone' => ''
-    ];
-
-    $values = [
-      'nom' => trim((string)($input['nom'] ?? '')),
-      'prenom' => trim((string)($input['prenom'] ?? '')),
-      'email' => trim((string)($input['email'] ?? '')),
-      'telephone' => self::normalizeTelephone($input['telephone'] ?? ''),
-    ];
-
-    $password = (string)($input['password'] ?? '');
-    $confirm  = (string)($input['confirm_password'] ?? '');
-
-    if (mb_strlen($values['nom']) < 2) $errors['nom'] = "Le nom doit contenir au moins 2 caractères.";
-    if (mb_strlen($values['prenom']) < 2) $errors['prenom'] = "Le prénom doit contenir au moins 2 caractères.";
-
-    if ($values['email'] === '') $errors['email'] = "L'email est obligatoire.";
-    elseif (!filter_var($values['email'], FILTER_VALIDATE_EMAIL))
-      $errors['email'] = "L'email n'est pas valide (ex: nom@domaine.com).";
-
-    if (strlen($password) < 8) $errors['password'] = "Le mot de passe doit contenir au moins 8 caractères.";
-
-    if (strlen($confirm) < 8) $errors['confirm_password'] = "Veuillez confirmer le mot de passe (min 8 caractères).";
-    elseif ($password !== $confirm) {
-      $errors['confirm_password'] = "Les mots de passe ne correspondent pas.";
-      if ($errors['password'] === '') $errors['password'] = "Vérifiez le mot de passe et sa confirmation.";
+    public function __construct(array $data)
+    {
+        $this->data = array_map(
+            fn($value) => is_string($value) ? trim($value) : $value,
+            $data
+        );
     }
 
-    $tel = $values['telephone'];
-    if (strlen($tel) < 8 || strlen($tel) > 15) $errors['telephone'] = "Le téléphone doit contenir entre 8 et 15 chiffres.";
-    elseif (!preg_match('/^[0-9]+$/', $tel)) $errors['telephone'] = "Le téléphone ne doit contenir que des chiffres.";
-
-    if ($repo && $errors['email'] === '' && $repo->emailExists($values['email'])) {
-      $errors['email'] = "Cet email est déjà utilisé.";
+    public function required(string $field, string $message = 'Ce champ est obligatoire.'): self
+    {
+        $val = $this->data[$field] ?? '';
+        if ($val === '' || $val === null) {
+            $this->errors[$field] = $message;
+        }
+        return $this;
     }
 
-    $ok = true;
-    foreach ($errors as $m) { if ($m !== '') { $ok = false; break; } }
+    public function minLength(string $field, int $min, string $message): self
+    {
+        if (isset($this->errors[$field])) {
+            return $this;
+        }
+        $val = (string)($this->data[$field] ?? '');
+        if ($val !== '' && mb_strlen($val) < $min) {
+            $this->errors[$field] = $message;
+        }
+        return $this;
+    }
 
-    return ['ok' => $ok, 'errors' => $errors, 'values' => $values];
-  }
+    public function maxLength(string $field, int $max, string $message): self
+    {
+        if (isset($this->errors[$field])) {
+            return $this;
+        }
+        $val = (string)($this->data[$field] ?? '');
+        if (mb_strlen($val) > $max) {
+            $this->errors[$field] = $message;
+        }
+        return $this;
+    }
+
+    public function email(string $field, string $message = 'Adresse e-mail invalide.'): self
+    {
+        if (isset($this->errors[$field])) {
+            return $this;
+        }
+        $val = (string)($this->data[$field] ?? '');
+        if ($val !== '' && !filter_var($val, FILTER_VALIDATE_EMAIL)) {
+            $this->errors[$field] = $message;
+        }
+        return $this;
+    }
+
+public function phone(string $field, string $message = 'Numéro de téléphone invalide (10 chiffres commençant par 033, 032, 034, 038 ou 020).'): self
+    {
+        if (isset($this->errors[$field])) {
+            return $this;
+        }
+        $val = (string)($this->data[$field] ?? '');
+        if ($val !== '') {
+            $digitsOnly = preg_replace('/\s+/', '', $val);
+            if (!preg_match('/^(033|032|034|038|020)\d{7}$/', (string)$digitsOnly)) {
+                $this->errors[$field] = $message;
+            }
+        }
+        return $this;
+    }
+
+    public function fails(): bool
+    {
+        return !empty($this->errors);
+    }
+
+    public function errors(): array
+    {
+        return $this->errors;
+    }
+
+    public function sanitized(): array
+    {
+        return $this->data;
+    }
 }

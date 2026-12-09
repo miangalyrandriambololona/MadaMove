@@ -25,6 +25,8 @@ Flight::route('GET /clients', function () use ($clientController) {
 Flight::route('GET /clients/@id:[0-9]+', function ($id) use ($clientController) {
     $clientController->detail($id);
 });
+Flight::route('GET /clients/create', [$clientController, 'createForm']);
+Flight::route('POST /clients', [$clientController, 'store']);
 
 $userRepo = new UserRepository(db());
 $userService = new UserService($userRepo);

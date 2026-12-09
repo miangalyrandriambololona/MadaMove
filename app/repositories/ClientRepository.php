@@ -45,7 +45,7 @@ class ClientRepository
         return $client;
     }
 
-    
+
     public function listerReservationsClient($clientId)
     {
         $sql = "SELECT r.id, r.nb_places, s.libelle AS statut, t.depart, t.destination, t.date_depart, t.prix, (t.prix * r.nb_places) AS montant
@@ -59,5 +59,30 @@ class ClientRepository
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+public function create(array $data): int
+    {
+        $digitsPhone = preg_replace('/\s+/', '', (string)($data['telephone'] ?? ''));
+
+        $email = trim((string)($data['email'] ?? ''));
+        if ($email === '') {
+            $email = 'client_' . $digitsPhone . '_' . uniqid() . '@madamove.local';
+        }
+
+        $defaultPasswordHash = password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT);
+
+        $sql = 'INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role)
+                VALUES (:nom, :email, :mot_de_passe_hash, :role)';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':nom'               => $data['nom'],
+            ':email'             => $email,
+            ':mot_de_passe_hash' => $defaultPasswordHash,
+            ':role'              => 'utilisateur',
+        ]);
+
+        return (int)$this->db->lastInsertId();
     }
 }

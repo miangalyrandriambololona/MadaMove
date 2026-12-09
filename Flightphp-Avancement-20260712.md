@@ -132,7 +132,7 @@ AuthController affiche hello dans le navigateur
 | Pagination | [x] |09/12/2026 | 4230 |
 | Détail | [x] | 09/12/2026|4230  |
 | Page 404 pour un identifiant inexistant | [x] |09/12/2026| 4230 |
-| Formulaire de création avec validation côté serveur | [] |  |  |
+| Formulaire de création avec validation côté serveur | [x] | 09/12/2026 |4230  |
 | Modification | [] |  |  |
 | Suppression avec confirmation | [] | |  |
 
