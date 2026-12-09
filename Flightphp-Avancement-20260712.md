@@ -84,9 +84,21 @@ AuthController affiche hello dans le navigateur
 
 | Action | Visiteur | Utilisateur | Gestionnaire | Administrateur |
 |---|---|---|---|---|
-| Consulter les informations publiques | oui | oui | oui | oui |
-| Créer / modifier des clients et saisir des commandes | non | oui | oui | oui |
-| suppression client ou commande | non | non | oui | oui |
+| Consulter l'accueil et la liste des trajets | Oui | Oui | Oui | Oui |
+| S'inscrire, se connecter | Oui | Oui | Oui | Oui |
+| Voir et modifier son profil et son mot de passe | Non | Oui | Oui | Oui |
+| Créer une réservation | Non | Oui | Non | Non |
+| Voir ses propres réservations | Non | Oui | Non | Non |
+| Voir toutes les réservations | Non | Non | Oui | Oui |
+| Modifier le nombre de places d'une réservation | Non | Oui | Oui | Oui |
+| Valider une réservation | Non | Non | Oui | Oui |
+| Annuler une réservation | Non | Oui | Oui | Oui |
+| Voir la liste des utilisateurs | Non | Non | Oui | Oui |
+| Créer ou modifier un trajet (prix, places, date) | Non | Non | Non | Oui |
+| Supprimer un trajet | Non | Non | Non | Oui |
+| Voir le tableau de bord | Non | Non | Oui | Oui |
+| Ajouter un compte gestionnaire ou administrateur | Non | Non | Non | Oui |
+| Changer le rôle d'un utilisateur | Non | Non | Non | Oui |
 **Pistes de recherche traitées :**
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
@@ -116,13 +128,13 @@ AuthController affiche hello dans le navigateur
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 08/12/2026 | 4230 |
-| Pagination | [x] | 08/12/2026 | 4230 |
-| Détail | [x] | 08/12/2026 | 4230 |
-| Page 404 pour un identifiant inexistant | [x] | 08/12/2026 | 4230 |
-| Formulaire de création avec validation côté serveur | [x] | 08/12/2026 | 4230 |
-| Modification | [x] | 08/12/2026 | 4230 |
-| Suppression avec confirmation | [X] | 08/12/2026 | 4230 |
+| Liste | [] |  |  |
+| Pagination | [] | |  |
+| Détail | [] |  |  |
+| Page 404 pour un identifiant inexistant | [] |  | 4 |
+| Formulaire de création avec validation côté serveur | [] |  |  |
+| Modification | [] |  |  |
+| Suppression avec confirmation | [] | |  |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
