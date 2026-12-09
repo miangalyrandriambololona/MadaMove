@@ -7,6 +7,10 @@ require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 
 $pdo = Flight::get('db');
+Flight::map('notFound', function () {
+    Flight::response()->status(404);
+    Flight::render("erreurs/404", array("message" => "La page demandee n'existe pas."));
+});
 
 $clientRepo = new ClientRepository($pdo);
 $clientController = new ClientController($clientRepo);

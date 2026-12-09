@@ -73,7 +73,7 @@ class ClientController
 
         $idNum = (int) $id;
         if ($idNum <= 0) {
-            Flight::halt(404, "Client introuvable.");
+            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
             return;
         }
 
@@ -92,7 +92,7 @@ class ClientController
         }
 
         if ($client === null && $erreur == "") {
-            Flight::halt(404, "Client introuvable.");
+            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
             return;
         }
 
@@ -106,5 +106,11 @@ class ClientController
             "erreur" => $erreur,
             "page" => $page
         ));
+    }
+    
+        private function afficherIntrouvable($message)
+    {
+        Flight::response()->status(404);
+        Flight::render("erreurs/404", array("message" => $message));
     }
 }
