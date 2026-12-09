@@ -150,7 +150,7 @@ AuthController affiche hello dans le navigateur
 | Connexion avec mot de passe haché | [x] | 09/12/2026 | 4230 |
 | Déconnexion | [x] | 09/12/2026 | 4230 |
 | Protection des pages selon le rôle | [x] | 09/12/2026 | 4230 |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Contrôle des droits sur chaque route | [x] | 09/12/2026 | 4230 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
