@@ -7,6 +7,22 @@ if (!function_exists("h")) {
         return htmlspecialchars((string) $texte, ENT_QUOTES, "UTF-8");
     }
 }
+
+function numerosPages($page, $totalPages)
+{
+    $numeros = array();
+    $precedent = 0;
+    for ($p = 1; $p <= $totalPages; $p++) {
+        if ($p == 1 || $p == $totalPages || ($p >= $page - 2 && $p <= $page + 2)) {
+            if ($precedent != 0 && $p - $precedent > 1) {
+                $numeros[] = null;
+            }
+            $numeros[] = $p;
+            $precedent = $p;
+        }
+    }
+    return $numeros;
+}
 ?>
 <main>
     <div>
@@ -17,12 +33,12 @@ if (!function_exists("h")) {
         <div role="alert">
             <p>Erreur : <?= h($erreur) ?></p>
         </div>
-    <?php elseif (count($clients) == 0): ?>
+    <?php elseif ($total == 0): ?>
         <div>
             <p>Aucun client pour le moment.</p>
         </div>
     <?php else: ?>
-        <p>Total : <?= count($clients) ?> client(s)</p>
+        <p>Affichage de <?= (int) $debut ?> a <?= (int) $fin ?> sur <?= (int) $total ?> client(s) (page <?= (int) $page ?> sur <?= (int) $totalPages ?>)</p>
 
         <table>
             <thead>
@@ -40,5 +56,31 @@ if (!function_exists("h")) {
                 <?php endforeach; ?>
             </tbody>
         </table>
+
+        <?php if ($totalPages > 1): ?>
+            <nav aria-label="Pagination">
+                <?php if ($page > 1): ?>
+                    <a href="/clients?page=<?= (int) ($page - 1) ?>">Precedent</a>
+                <?php else: ?>
+                    <span>Precedent</span>
+                <?php endif; ?>
+
+                <?php foreach (numerosPages($page, $totalPages) as $numero): ?>
+                    <?php if ($numero === null): ?>
+                        <span>...</span>
+                    <?php elseif ($numero == $page): ?>
+                        <strong aria-current="page">[<?= (int) $numero ?>]</strong>
+                    <?php else: ?>
+                        <a href="/clients?page=<?= (int) $numero ?>"><?= (int) $numero ?></a>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+
+                <?php if ($page < $totalPages): ?>
+                    <a href="/clients?page=<?= (int) ($page + 1) ?>">Suivant</a>
+                <?php else: ?>
+                    <span>Suivant</span>
+                <?php endif; ?>
+            </nav>
+        <?php endif; ?>
     <?php endif; ?>
 </main>

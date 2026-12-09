@@ -10,10 +10,21 @@ class ClientRepository
     }
 
 
-    public function listerClients()
+    public function compterClients()
     {
-        $sql = "SELECT id, nom, email FROM utilisateurs WHERE role = 'utilisateur' ORDER BY nom ASC, id ASC";
+        $sql = "SELECT COUNT(*) FROM utilisateurs WHERE role = 'utilisateur'";
         $stmt = $this->db->prepare($sql);
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    public function listerClients($parPage, $decalage)
+    {
+        $sql = "SELECT id, nom, email FROM utilisateurs WHERE role = 'utilisateur' ORDER BY nom ASC, id ASC LIMIT :limite OFFSET :decalage";
+        $stmt = $this->db->prepare($sql);
+        $stmt->bindValue(":limite", (int) $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(":decalage", (int) $decalage, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

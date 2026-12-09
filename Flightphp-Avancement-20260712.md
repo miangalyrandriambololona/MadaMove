@@ -128,7 +128,7 @@ AuthController affiche hello dans le navigateur
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [] |  |  |
+| Liste | [x] | 09/12/2026 | 4230 |
 | Pagination | [] | |  |
 | Détail | [] |  |  |
 | Page 404 pour un identifiant inexistant | [] |  | 4 |
