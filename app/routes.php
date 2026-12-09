@@ -28,9 +28,15 @@ Flight::route('GET /clients/@id:[0-9]+', function ($id) use ($clientController) 
 Flight::route('GET /clients/create', [$clientController, 'createForm']);
 Flight::route('POST /clients', [$clientController, 'store']);
 
+Flight::route('GET /clients/@id/edit', [$clientController, 'editForm']);
+Flight::route('POST /clients/@id/edit', [$clientController, 'update']);
+
+
+
 $userRepo = new UserRepository(db());
 $userService = new UserService($userRepo);
 $authController = new AuthController($userRepo, $userService);
 
 Flight::route("GET /inscription", array($authController, "formulaireInscription"));
 Flight::route("POST /inscription", array($authController, "inscrire"));
+

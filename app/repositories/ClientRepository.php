@@ -85,4 +85,36 @@ public function create(array $data): int
 
         return (int)$this->db->lastInsertId();
     }
+
+    public function emailExistePourAutre(string $email, int $excludeId): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM utilisateurs WHERE email = :email AND id != :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':email' => $email,
+            ':id'    => $excludeId,
+        ]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
+    public function update(int $id, array $data): bool
+    {
+        $digitsPhone = preg_replace('/\s+/', '', (string)($data['telephone'] ?? ''));
+
+        $email = trim((string)($data['email'] ?? ''));
+        if ($email === '') {
+            $email = 'client_' . $digitsPhone . '_' . uniqid() . '@madamove.local';
+        }
+
+        $sql = "UPDATE utilisateurs
+                SET nom = :nom, email = :email
+                WHERE id = :id AND role = 'utilisateur'";
+
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([
+            ':nom'   => $data['nom'],
+            ':email' => $email,
+            ':id'    => $id,
+        ]);
+    }
 }

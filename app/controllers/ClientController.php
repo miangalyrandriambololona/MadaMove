@@ -198,4 +198,110 @@ private function checkCanCreateClient(): void
             Flight::redirect('/clients/create');
         }
     }
+    public function editForm($id): void
+    {
+        $this->checkCanCreateClient();
+
+        $idNum = (int)$id;
+        if ($idNum <= 0) {
+            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
+            return;
+        }
+
+        $client = $this->clientRepo->trouverParId($idNum);
+        if ($client === null) {
+            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
+            return;
+        }
+
+        $emailActuel = (string)($client['email'] ?? '');
+        $telExtrait = '';
+        if (preg_match('/^client_(\d{10})_[a-z0-9]+@madamove\.local$/i', $emailActuel, $m)) {
+            $telExtrait = $m[1];
+            $emailActuel = '';
+        }
+
+        $errors = $_SESSION['form_errors'] ?? [];
+        $old    = $_SESSION['form_old'] ?? [
+            'nom'       => (string)($client['nom'] ?? ''),
+            'telephone' => $telExtrait,
+            'email'     => $emailActuel,
+            'adresse'   => '',
+        ];
+        unset($_SESSION['form_errors'], $_SESSION['form_old']);
+
+        Flight::render('clients/edit', [
+            'client' => $client,
+            'errors' => $errors,
+            'old'    => $old,
+        ]);
+    }
+
+    public function update($id): void
+    {
+        $this->checkCanCreateClient();
+
+        $idNum = (int)$id;
+        if ($idNum <= 0) {
+            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
+            return;
+        }
+
+        $client = $this->clientRepo->trouverParId($idNum);
+        if ($client === null) {
+            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
+            return;
+        }
+
+        $rawInput = Flight::request()->data->getData();
+
+        $validator = (new Validator($rawInput))
+            ->required('nom', 'Le nom du client est obligatoire.')
+            ->minLength('nom', 2, 'Le nom doit contenir au moins 2 caractères.')
+            ->maxLength('nom', 120, 'Le nom ne doit pas dépasser 120 caractères.')
+            ->required('telephone', 'Le numéro de téléphone est obligatoire.')
+            ->phone('telephone', 'Le téléphone doit contenir 10 chiffres et commencer par 033, 032, 034, 038 ou 020.')
+            ->email('email', 'L\'adresse e-mail n\'est pas valide.')
+            ->maxLength('email', 150, 'L\'adresse e-mail est trop longue.')
+            ->maxLength('adresse', 255, 'L\'adresse ne doit pas dépasser 255 caractères.');
+
+        $errors = $validator->errors();
+        $clean  = $validator->sanitized();
+
+        if (!isset($errors['email']) && ($clean['email'] ?? '') !== '') {
+            if ($this->clientRepo->emailExistePourAutre($clean['email'], $idNum)) {
+                $errors['email'] = 'Cette adresse e-mail est déjà utilisée par un autre compte.';
+            }
+        }
+
+        if (!empty($errors)) {
+            $_SESSION['form_errors'] = $errors;
+            $_SESSION['form_old'] = [
+                'nom'       => trim((string)($rawInput['nom'] ?? '')),
+                'telephone' => trim((string)($rawInput['telephone'] ?? '')),
+                'email'     => trim((string)($rawInput['email'] ?? '')),
+                'adresse'   => trim((string)($rawInput['adresse'] ?? '')),
+            ];
+            Flight::redirect('/clients/' . $idNum . '/edit');
+            return;
+        }
+
+        try {
+            $this->clientRepo->update($idNum, $clean);
+            $_SESSION['flash_success'] = 'Les informations du client ont bien été mises à jour.';
+            Flight::redirect('/clients/' . $idNum);
+        } catch (Throwable $e) {
+            error_log('Erreur modification client : ' . $e->getMessage());
+            $_SESSION['form_errors'] = [
+                'general' => 'Une erreur est survenue lors de la modification.'
+            ];
+            $_SESSION['form_old'] = [
+                'nom'       => trim((string)($rawInput['nom'] ?? '')),
+                'telephone' => trim((string)($rawInput['telephone'] ?? '')),
+                'email'     => trim((string)($rawInput['email'] ?? '')),
+                'adresse'   => trim((string)($rawInput['adresse'] ?? '')),
+            ];
+            Flight::redirect('/clients/' . $idNum . '/edit');
+        }
+    }
 }

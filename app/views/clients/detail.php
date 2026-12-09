@@ -30,6 +30,10 @@ if (!function_exists("formaterPrix")) {
     <div>
         <a href="/clients?page=<?= (int) $page ?>">Retour a la liste</a>
     </div>
+    <div>
+        <a href="/clients?page=<?= (int) $page ?>">Retour a la liste</a>
+        <a href="/clients/<?= (int) $client["id"] ?>/edit">Modifier</a>
+    </div>
 
     <?php if ($erreur != ""): ?>
         <div role="alert">
@@ -38,6 +42,7 @@ if (!function_exists("formaterPrix")) {
     <?php else: ?>
         <h1>Detail du client</h1>
         <h2><?= h($client["nom"]) ?></h2>
+
         <p>E-mail : <?= h($client["email"]) ?></p>
 
         <section>
