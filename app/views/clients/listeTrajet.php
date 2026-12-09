@@ -1,0 +1,37 @@
+<?php
+$pageTitle = 'Liste des trajets — MadaMove';
+require_once __DIR__ . '/../partials/header.php';
+?>
+
+<h1>Liste des trajets</h1>
+
+<?php if (empty($trajets)): ?>
+    <p>Aucun trajet disponible pour le moment.</p>
+<?php else: ?>
+    <table>
+        <thead>
+            <tr>
+                <th>Départ</th>
+                <th>Destination</th>
+                <th>Date de départ</th>
+                <th>Catégorie</th>
+                <th>Prix</th>
+                <th>Places disponibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($trajets as $trajet): ?>
+                <tr>
+                    <td><?= $e((string) $trajet['depart']) ?></td>
+                    <td><?= $e((string) $trajet['destination']) ?></td>
+                    <td><?= $e((string) $trajet['date_depart']) ?></td>
+                    <td><?= $e((string) $trajet['categorie']) ?></td>
+                    <td><?= number_format((int) $trajet['prix'], 0, ',', ' ') ?> Ar</td>
+                    <td><?= (int) $trajet['nombre_places'] ?></td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
+<?php endif; ?>
+
+<?php require_once __DIR__ . '/../partials/footer.php'; ?>

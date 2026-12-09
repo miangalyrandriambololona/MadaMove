@@ -9,80 +9,30 @@ class ClientRepository
         $this->db = $db;
     }
 
-    public function compterClients($recherche, $etat)
+
+    public function compterClients()
     {
-        $sql = "SELECT COUNT(*) FROM clients WHERE 1 = 1";
-        $params = array();
-
-        if ($etat == "archives") {
-            $sql = $sql . " AND supprime_le IS NOT NULL";
-        } elseif ($etat == "tous") {
-            $sql = $sql;
-        } else {
-            $sql = $sql . " AND supprime_le IS NULL";
-        }
-
-        if ($recherche != "") {
-            $sql = $sql . " AND (nom_complet LIKE :recherche OR telephone LIKE :recherche OR adresse LIKE :recherche)";
-            $params[":recherche"] = "%" . $recherche . "%";
-        }
-
+        $sql = "SELECT COUNT(*) FROM utilisateurs WHERE role = 'utilisateur'";
         $stmt = $this->db->prepare($sql);
-        $stmt->execute($params);
+        $stmt->execute();
 
         return (int) $stmt->fetchColumn();
     }
 
-    public function listerClients($recherche, $etat, $tri, $sens, $parPage, $offset)
+    public function listerClients($parPage, $decalage)
     {
-        $colonne = "date_creation";
-        if ($tri == "nom_complet") {
-            $colonne = "nom_complet";
-        } elseif ($tri == "telephone") {
-            $colonne = "telephone";
-        } elseif ($tri == "adresse") {
-            $colonne = "adresse";
-        }
-
-        $ordre = "DESC";
-        if (strtoupper($sens) == "ASC") {
-            $ordre = "ASC";
-        }
-
-        $sql = "SELECT id, nom_complet, telephone, email, adresse, notes, supprime_le, date_creation FROM clients WHERE 1 = 1";
-        $params = array();
-
-        if ($etat == "archives") {
-            $sql = $sql . " AND supprime_le IS NOT NULL";
-        } elseif ($etat == "tous") {
-            $sql = $sql;
-        } else {
-            $sql = $sql . " AND supprime_le IS NULL";
-        }
-
-        if ($recherche != "") {
-            $sql = $sql . " AND (nom_complet LIKE :recherche OR telephone LIKE :recherche OR adresse LIKE :recherche)";
-            $params[":recherche"] = "%" . $recherche . "%";
-        }
-
-        $sql = $sql . " ORDER BY " . $colonne . " " . $ordre . ", id DESC LIMIT :limit OFFSET :offset";
-
+        $sql = "SELECT id, nom, email FROM utilisateurs WHERE role = 'utilisateur' ORDER BY nom ASC, id ASC LIMIT :limite OFFSET :decalage";
         $stmt = $this->db->prepare($sql);
-
-        foreach ($params as $cle => $valeur) {
-            $stmt->bindValue($cle, $valeur, PDO::PARAM_STR);
-        }
-
-        $stmt->bindValue(":limit", (int) $parPage, PDO::PARAM_INT);
-        $stmt->bindValue(":offset", (int) $offset, PDO::PARAM_INT);
+        $stmt->bindValue(":limite", (int) $parPage, PDO::PARAM_INT);
+        $stmt->bindValue(":decalage", (int) $decalage, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function trouverParId($id)
+        public function trouverParId($id)
     {
-        $sql = "SELECT id, nom_complet, telephone, email, adresse, notes, supprime_le, date_creation FROM clients WHERE id = :id LIMIT 1";
+        $sql = "SELECT id, nom, email FROM utilisateurs WHERE id = :id AND role = 'utilisateur' LIMIT 1";
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(":id", (int) $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -95,73 +45,90 @@ class ClientRepository
         return $client;
     }
 
-    public function listerCommandesClient($clientId)
+
+    public function listerReservationsClient($clientId)
     {
-        $sql = "SELECT id, date_commande, statut, montant_total, notes FROM commandes WHERE client_id = :client_id ORDER BY id DESC";
+        $sql = "SELECT r.id, r.nb_places, s.libelle AS statut, t.depart, t.destination, t.date_depart, t.prix, (t.prix * r.nb_places) AS montant
+                FROM reservations r
+                JOIN trajets t ON t.id = r.trajet_id
+                JOIN statuts s ON s.id = r.statut_id
+                WHERE r.utilisateur_id = :client_id
+                ORDER BY t.date_depart DESC, r.id DESC";
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(":client_id", (int) $clientId, PDO::PARAM_INT);
         $stmt->execute();
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
-    public function creerClient($donnees)
-    {
-        $sql = "INSERT INTO clients (nom_complet, telephone, email, adresse, notes, date_creation) VALUES (:nom_complet, :telephone, :email, :adresse, :notes, datetime('now'))";
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(":nom_complet", (string) $donnees["nom_complet"], PDO::PARAM_STR);
-        $stmt->bindValue(":telephone", (string) $donnees["telephone"], PDO::PARAM_STR);
-        $stmt->bindValue(":email", (string) $donnees["email"], PDO::PARAM_STR);
-        $stmt->bindValue(":adresse", (string) $donnees["adresse"], PDO::PARAM_STR);
-        $stmt->bindValue(":notes", (string) $donnees["notes"], PDO::PARAM_STR);
-        $stmt->execute();
 
-        return (int) $this->db->lastInsertId();
-    }
-public function clientExisteDeja($nomComplet, $telephone, $email, $adresse)
+public function create(array $data): int
     {
-        $sql = "SELECT id FROM clients WHERE supprime_le IS NULL AND LOWER(nom_complet) = LOWER(:nom_complet) AND telephone = :telephone AND LOWER(email) = LOWER(:email) AND LOWER(adresse) = LOWER(:adresse) LIMIT 1";
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(":nom_complet", (string) $nomComplet, PDO::PARAM_STR);
-        $stmt->bindValue(":telephone", (string) $telephone, PDO::PARAM_STR);
-        $stmt->bindValue(":email", (string) $email, PDO::PARAM_STR);
-        $stmt->bindValue(":adresse", (string) $adresse, PDO::PARAM_STR);
-        $stmt->execute();
+        $digitsPhone = preg_replace('/\s+/', '', (string)($data['telephone'] ?? ''));
 
-        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $ligne !== false;
-    }
-    public function autreClientExisteDeja($idExclu, $nomComplet, $telephone, $email, $adresse)
-    {
-        $sql = "SELECT id FROM clients WHERE supprime_le IS NULL AND id != :id AND LOWER(TRIM(nom_complet)) = LOWER(TRIM(:nom_complet)) AND TRIM(telephone) = TRIM(:telephone) AND LOWER(TRIM(COALESCE(email, ''))) = LOWER(TRIM(:email)) AND LOWER(TRIM(adresse)) = LOWER(TRIM(:adresse)) LIMIT 1";
-        $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(":id", (int) $idExclu, PDO::PARAM_INT);
-        $stmt->bindValue(":nom_complet", (string) $nomComplet, PDO::PARAM_STR);
-        $stmt->bindValue(":telephone", (string) $telephone, PDO::PARAM_STR);
-        $stmt->bindValue(":email", (string) $email, PDO::PARAM_STR);
-        $stmt->bindValue(":adresse", (string) $adresse, PDO::PARAM_STR);
-        $stmt->execute();
+        $email = trim((string)($data['email'] ?? ''));
+        if ($email === '') {
+            $email = 'client_' . $digitsPhone . '_' . uniqid() . '@madamove.local';
+        }
 
-        $ligne = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $ligne !== false;
+        $defaultPasswordHash = password_hash(bin2hex(random_bytes(8)), PASSWORD_DEFAULT);
+
+        $sql = 'INSERT INTO utilisateurs (nom, email, mot_de_passe_hash, role)
+                VALUES (:nom, :email, :mot_de_passe_hash, :role)';
+
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':nom'               => $data['nom'],
+            ':email'             => $email,
+            ':mot_de_passe_hash' => $defaultPasswordHash,
+            ':role'              => 'utilisateur',
+        ]);
+
+        return (int)$this->db->lastInsertId();
     }
 
-    public function modifierClient($id, $donnees)
+    public function emailExistePourAutre(string $email, int $excludeId): bool
     {
-        $sql = "UPDATE clients SET nom_complet = :nom_complet, telephone = :telephone, email = :email, adresse = :adresse, notes = :notes WHERE id = :id";
+        $sql = 'SELECT COUNT(*) FROM utilisateurs WHERE email = :email AND id != :id';
         $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(":id", (int) $id, PDO::PARAM_INT);
-        $stmt->bindValue(":nom_complet", (string) $donnees["nom_complet"], PDO::PARAM_STR);
-        $stmt->bindValue(":telephone", (string) $donnees["telephone"], PDO::PARAM_STR);
-        $stmt->bindValue(":email", (string) $donnees["email"], PDO::PARAM_STR);
-        $stmt->bindValue(":adresse", (string) $donnees["adresse"], PDO::PARAM_STR);
-        $stmt->bindValue(":notes", (string) $donnees["notes"], PDO::PARAM_STR);
-        return $stmt->execute();
+        $stmt->execute([
+            ':email' => $email,
+            ':id'    => $excludeId,
+        ]);
+        return (int)$stmt->fetchColumn() > 0;
     }
-    public function supprimerClient($id)
+
+    public function update(int $id, array $data): bool
     {
-        $sql = "UPDATE clients SET supprime_le = datetime('now') WHERE id = :id AND supprime_le IS NULL";
+        $digitsPhone = preg_replace('/\s+/', '', (string)($data['telephone'] ?? ''));
+
+        $email = trim((string)($data['email'] ?? ''));
+        if ($email === '') {
+            $email = 'client_' . $digitsPhone . '_' . uniqid() . '@madamove.local';
+        }
+
+        $sql = "UPDATE utilisateurs
+                SET nom = :nom, email = :email
+                WHERE id = :id AND role = 'utilisateur'";
+
         $stmt = $this->db->prepare($sql);
-        $stmt->bindValue(":id", (int) $id, PDO::PARAM_INT);
-        return $stmt->execute();
+        return $stmt->execute([
+            ':nom'   => $data['nom'],
+            ':email' => $email,
+            ':id'    => $id,
+        ]);
+    }
+    public function aDesReservations(int $clientId): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM reservations WHERE utilisateur_id = :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $clientId]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
+    public function delete(int $id): bool
+    {
+        $sql = "DELETE FROM utilisateurs WHERE id = :id AND role = 'utilisateur'";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([':id' => $id]);
     }
 }
