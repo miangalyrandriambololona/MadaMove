@@ -1,4 +1,12 @@
 <?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+$flashError   = $_SESSION['flash_error'] ?? null;
+$flashSuccess = $_SESSION['flash_success'] ?? null;
+unset($_SESSION['flash_error'], $_SESSION['flash_success']);
+
 $e = fn(?string $v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 ?>
 <!DOCTYPE html>
@@ -12,6 +20,18 @@ $e = fn(?string $v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8')
 <body>
     <main class="container">
         <h1>Connexion</h1>
+
+        <?php if (!empty($flashError)): ?>
+            <div class="alert alert-error" role="alert">
+                <?= $e((string)$flashError) ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (!empty($flashSuccess)): ?>
+            <div class="alert alert-success" role="status">
+                <?= $e((string)$flashSuccess) ?>
+            </div>
+        <?php endif; ?>
 
         <?php if (!empty($errors['general'])): ?>
             <div class="alert alert-error" role="alert">

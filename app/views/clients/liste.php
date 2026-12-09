@@ -1,7 +1,4 @@
-<link rel="stylesheet" href="/css/style.css">
-
 <?php
-
 $pageTitle = 'Liste des clients — MadaMove';
 require_once __DIR__ . '/../partials/header.php';
 
@@ -27,71 +24,78 @@ function numerosPages($page, $totalPages)
     }
     return $numeros;
 }
+
+$peutModifier  = class_exists('RoleMiddleware') && RoleMiddleware::aRole(['gestionnaire', 'administrateur']);
+$peutSupprimer = class_exists('RoleMiddleware') && RoleMiddleware::aRole(['administrateur']);
 ?>
-<main>
-    <div>
-        <h1>Liste des clients</h1>
+
+<div>
+    <h1>Liste des clients</h1>
+</div>
+
+<?php if ($erreur != ""): ?>
+    <div role="alert">
+        <p>Erreur : <?= h($erreur) ?></p>
     </div>
+<?php elseif ($total == 0): ?>
+    <div>
+        <p>Aucun client pour le moment.</p>
+    </div>
+<?php else: ?>
+    <p>Affichage de <?= (int) $debut ?> a <?= (int) $fin ?> sur <?= (int) $total ?> client(s) (page <?= (int) $page ?> sur <?= (int) $totalPages ?>)</p>
 
-    <?php if ($erreur != ""): ?>
-        <div role="alert">
-            <p>Erreur : <?= h($erreur) ?></p>
-        </div>
-    <?php elseif ($total == 0): ?>
-        <div>
-            <p>Aucun client pour le moment.</p>
-        </div>
-    <?php else: ?>
-        <p>Affichage de <?= (int) $debut ?> a <?= (int) $fin ?> sur <?= (int) $total ?> client(s) (page <?= (int) $page ?> sur <?= (int) $totalPages ?>)</p>
-
-        <table>
-            <thead>
+    <table>
+        <thead>
+            <tr>
+                <th>Nom</th>
+                <th>E-mail</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <?php foreach ($clients as $client): ?>
                 <tr>
-                    <th>Nom</th>
-                    <th>E-mail</th>
-                     <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php foreach ($clients as $client): ?>
-                    <tr>
-                        <td><?= h($client["nom"]) ?></td>
-                        <td><?= h($client["email"]) ?></td>
-                        <td>
-                            <a href="/clients/<?= (int) $client["id"] ?>?page=<?= (int) $page ?>">Detail</a>
+                    <td><?= h($client["nom"]) ?></td>
+                    <td><?= h($client["email"]) ?></td>
+                    <td>
+                        <a href="/clients/<?= (int) $client["id"] ?>?page=<?= (int) $page ?>">Detail</a>
+                        <?php if ($peutModifier): ?>
                             <a href="/clients/<?= (int) $client["id"] ?>/edit">Modifier</a>
-                            <a href="/clients/<?= (int)$client["id"] ?>/delete">Supprimer</a>
-                        </td>
-                    </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                        <?php endif; ?>
+                        <?php if ($peutSupprimer): ?>
+                            <a href="/clients/<?= (int) $client["id"] ?>/delete">Supprimer</a>
+                        <?php endif; ?>
+                    </td>
+                </tr>
+            <?php endforeach; ?>
+        </tbody>
+    </table>
 
-        <?php if ($totalPages > 1): ?>
-            <nav aria-label="Pagination">
-                <?php if ($page > 1): ?>
-                    <a href="/clients?page=<?= (int) ($page - 1) ?>">Precedent</a>
+    <?php if ($totalPages > 1): ?>
+        <nav aria-label="Pagination">
+            <?php if ($page > 1): ?>
+                <a href="/clients?page=<?= (int) ($page - 1) ?>">Precedent</a>
+            <?php else: ?>
+                <span>Precedent</span>
+            <?php endif; ?>
+
+            <?php foreach (numerosPages($page, $totalPages) as $numero): ?>
+                <?php if ($numero === null): ?>
+                    <span>...</span>
+                <?php elseif ($numero == $page): ?>
+                    <strong aria-current="page">[<?= (int) $numero ?>]</strong>
                 <?php else: ?>
-                    <span>Precedent</span>
+                    <a href="/clients?page=<?= (int) $numero ?>"><?= (int) $numero ?></a>
                 <?php endif; ?>
+            <?php endforeach; ?>
 
-                <?php foreach (numerosPages($page, $totalPages) as $numero): ?>
-                    <?php if ($numero === null): ?>
-                        <span>...</span>
-                    <?php elseif ($numero == $page): ?>
-                        <strong aria-current="page">[<?= (int) $numero ?>]</strong>
-                    <?php else: ?>
-                        <a href="/clients?page=<?= (int) $numero ?>"><?= (int) $numero ?></a>
-                    <?php endif; ?>
-                <?php endforeach; ?>
-
-                <?php if ($page < $totalPages): ?>
-                    <a href="/clients?page=<?= (int) ($page + 1) ?>">Suivant</a>
-                <?php else: ?>
-                    <span>Suivant</span>
-                <?php endif; ?>
-            </nav>
-        <?php endif; ?>
+            <?php if ($page < $totalPages): ?>
+                <a href="/clients?page=<?= (int) ($page + 1) ?>">Suivant</a>
+            <?php else: ?>
+                <span>Suivant</span>
+            <?php endif; ?>
+        </nav>
     <?php endif; ?>
-</main>
+<?php endif; ?>
+
 <?php require_once __DIR__ . '/../partials/footer.php'; ?>
