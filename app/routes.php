@@ -34,19 +34,31 @@ Flight::route('GET /clients/create', function () use ($clientController) {
     RoleMiddleware::verifierAccesPage(['gestionnaire', 'administrateur']);
     $clientController->createForm();
 });
-Flight::route('POST /clients', [$clientController, 'store']);
+
+Flight::route('POST /clients', function () use ($clientController) {
+    RoleMiddleware::verifierAccesRoute(['gestionnaire', 'administrateur']);
+    $clientController->store();
+});
 
 Flight::route('GET /clients/@id:[0-9]+/edit', function ($id) use ($clientController) {
     RoleMiddleware::verifierAccesPage(['gestionnaire', 'administrateur']);
     $clientController->editForm($id);
 });
-Flight::route('POST /clients/@id:[0-9]+/edit', [$clientController, 'update']);
+
+Flight::route('POST /clients/@id:[0-9]+/edit', function ($id) use ($clientController) {
+    RoleMiddleware::verifierAccesRoute(['gestionnaire', 'administrateur']);
+    $clientController->update($id);
+});
 
 Flight::route('GET /clients/@id:[0-9]+/delete', function ($id) use ($clientController) {
     RoleMiddleware::verifierAccesPage(['administrateur']);
     $clientController->confirmDelete($id);
 });
-Flight::route('POST /clients/@id:[0-9]+/delete', [$clientController, 'delete']);
+
+Flight::route('POST /clients/@id:[0-9]+/delete', function ($id) use ($clientController) {
+    RoleMiddleware::verifierAccesRoute(['administrateur']);
+    $clientController->delete($id);
+});
 
 $userRepository = new UserRepository($pdo);
 $authController = new AuthController($userRepository);

@@ -46,4 +46,27 @@ class RoleMiddleware
             exit;
         }
     }
+    public static function verifierAccesRoute(array $rolesAutorises): void
+    {
+        self::demarrerSession();
+
+        if (empty($_SESSION['user_id'])) {
+            $_SESSION['flash_error'] = 'Connectez-vous pour accéder à cette action.';
+            Flight::redirect('/connexion');
+            exit;
+        }
+
+        $role = (string)($_SESSION['user_role'] ?? 'utilisateur');
+        if (!in_array($role, $rolesAutorises, true)) {
+            Flight::response()->status(403);
+            if (file_exists(__DIR__ . '/../views/erreurs/403.php')) {
+                Flight::render('erreurs/403', [
+                    'message' => 'Action non autorisée pour votre rôle (' . $role . ').',
+                ]);
+            } else {
+                echo '403 — Accès refusé';
+            }
+            exit;
+        }
+    }
 }
