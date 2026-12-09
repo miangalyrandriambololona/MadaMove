@@ -77,7 +77,7 @@ AuthController affiche hello dans le navigateur
 ## Étape 4 : Cahier des charges et note de recherche
 
 - [x] Cahier des charges lu par les deux membres
-- [ ] Rôles et droits de chaque rôle définis (tableau ci-dessous)
+- [x] Rôles et droits de chaque rôle définis (tableau ci-dessous)
 - [ ] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
@@ -133,8 +133,8 @@ AuthController affiche hello dans le navigateur
 | Détail | [x] | 09/12/2026|4230  |
 | Page 404 pour un identifiant inexistant | [x] |09/12/2026| 4230 |
 | Formulaire de création avec validation côté serveur | [x] | 09/12/2026 |4230  |
-| Modification | [] |  |  |
-| Suppression avec confirmation | [] | |  |
+| Modification | [x] | 09/12/2026| 4230 |
+| Suppression avec confirmation | [x] | 09/12/2026| 4230|
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 

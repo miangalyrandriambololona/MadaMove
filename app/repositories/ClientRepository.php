@@ -117,4 +117,18 @@ public function create(array $data): int
             ':id'    => $id,
         ]);
     }
+    public function aDesReservations(int $clientId): bool
+    {
+        $sql = 'SELECT COUNT(*) FROM reservations WHERE utilisateur_id = :id';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([':id' => $clientId]);
+        return (int)$stmt->fetchColumn() > 0;
+    }
+
+    public function delete(int $id): bool
+    {
+        $sql = "DELETE FROM utilisateurs WHERE id = :id AND role = 'utilisateur'";
+        $stmt = $this->db->prepare($sql);
+        return $stmt->execute([':id' => $id]);
+    }
 }

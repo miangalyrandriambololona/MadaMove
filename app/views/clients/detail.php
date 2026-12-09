@@ -33,6 +33,7 @@ if (!function_exists("formaterPrix")) {
     <div>
         <a href="/clients?page=<?= (int) $page ?>">Retour a la liste</a>
         <a href="/clients/<?= (int) $client["id"] ?>/edit">Modifier</a>
+        <a href="/clients/<?= (int)$client["id"] ?>/delete">Supprimer</a>
     </div>
 
     <?php if ($erreur != ""): ?>

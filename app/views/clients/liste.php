@@ -56,6 +56,7 @@ function numerosPages($page, $totalPages)
                         <td>
                             <a href="/clients/<?= (int) $client["id"] ?>?page=<?= (int) $page ?>">Detail</a>
                             <a href="/clients/<?= (int) $client["id"] ?>/edit">Modifier</a>
+                            <a href="/clients/<?= (int)$client["id"] ?>/delete">Supprimer</a>
                         </td>
                     </tr>
                 <?php endforeach; ?>

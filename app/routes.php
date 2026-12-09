@@ -31,7 +31,8 @@ Flight::route('POST /clients', [$clientController, 'store']);
 Flight::route('GET /clients/@id/edit', [$clientController, 'editForm']);
 Flight::route('POST /clients/@id/edit', [$clientController, 'update']);
 
-
+Flight::route('GET /clients/@id/delete', [$clientController, 'confirmDelete']);
+Flight::route('POST /clients/@id/delete', [$clientController, 'delete']);
 
 $userRepo = new UserRepository(db());
 $userService = new UserService($userRepo);
