@@ -12,7 +12,7 @@ Flight::map('notFound', function () {
     Flight::render("erreurs/404", array("message" => "La page demandee n'existe pas."));
 });
 
-// Clients
+
 $clientRepo = new ClientRepository($pdo);
 $clientController = new ClientController($clientRepo);
 
@@ -35,9 +35,12 @@ Flight::route('POST /clients/@id/edit', [$clientController, 'update']);
 Flight::route('GET /clients/@id/delete', [$clientController, 'confirmDelete']);
 Flight::route('POST /clients/@id/delete', [$clientController, 'delete']);
 
-// Authentification - Inscription
+
+
 $userRepository = new UserRepository($pdo);
 $authController = new AuthController($userRepository);
 
 Flight::route('GET /inscription', [$authController, 'registerForm']);
 Flight::route('POST /inscription', [$authController, 'register']);
+Flight::route('GET /connexion', [$authController, 'loginForm']);
+Flight::route('POST /connexion', [$authController, 'login']);

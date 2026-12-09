@@ -118,4 +118,91 @@ class AuthController
             Flight::redirect('/inscription');
         }
     }
+
+    public function loginForm(): void
+    {
+        $this->demarrerSession();
+
+        if (!empty($_SESSION['user_id'])) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $errors = $_SESSION['login_errors'] ?? [];
+        $old    = $_SESSION['login_old'] ?? [];
+        unset($_SESSION['login_errors'], $_SESSION['login_old']);
+
+        Flight::render('auth/connexion', [
+            'errors' => $errors,
+            'old'    => $old,
+        ]);
+    }
+
+    public function login(): void
+    {
+        $this->demarrerSession();
+
+        if (!empty($_SESSION['user_id'])) {
+            Flight::redirect('/');
+            return;
+        }
+
+        $raw = Flight::request()->data->getData();
+
+        $email      = trim((string)($raw['email'] ?? ''));
+        $motDePasse = (string)($raw['mot_de_passe'] ?? '');
+
+        $errors = [];
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = 'Veuillez saisir une adresse e-mail valide.';
+        }
+
+        if ($motDePasse === '') {
+            $errors['mot_de_passe'] = 'Veuillez saisir votre mot de passe.';
+        }
+
+        if (!empty($errors)) {
+            $_SESSION['login_errors'] = $errors;
+            $_SESSION['login_old'] = [
+                'email' => $email,
+            ];
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        try {
+            $user = $this->userRepo->findByEmail($email);
+            $hash = (string)($user['mot_de_passe_hash'] ?? '');
+
+            if ($user === null || $hash === '' || !password_verify($motDePasse, $hash)) {
+                $_SESSION['login_errors'] = [
+                    'general' => 'Adresse e-mail ou mot de passe incorrect.',
+                ];
+                $_SESSION['login_old'] = [
+                    'email' => $email,
+                ];
+                Flight::redirect('/connexion');
+                return;
+            }
+
+            session_regenerate_id(true);
+            $_SESSION['user_id']       = (int)$user['id'];
+            $_SESSION['user_nom']      = (string)$user['nom'];
+            $_SESSION['user_email']    = (string)$user['email'];
+            $_SESSION['user_role']     = (string)($user['role'] ?? 'utilisateur');
+            $_SESSION['flash_success'] = 'Connexion réussie. Bon retour, ' . (string)$user['nom'] . ' !';
+
+            Flight::redirect('/');
+        } catch (Throwable $e) {
+            error_log('Erreur connexion utilisateur : ' . $e->getMessage());
+            $_SESSION['login_errors'] = [
+                'general' => 'Une erreur est survenue lors de la connexion.',
+            ];
+            $_SESSION['login_old'] = [
+                'email' => $email,
+            ];
+            Flight::redirect('/connexion');
+        }
+    }
 }

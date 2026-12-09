@@ -147,7 +147,7 @@ AuthController affiche hello dans le navigateur
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Inscription | [ x] | 09/12/2026 | 4230 |
-| Connexion avec mot de passe haché | [ ] | … | … |
+| Connexion avec mot de passe haché | [x] | 09/12/2026 | 4230 |
 | Déconnexion | [ ] | … | … |
 | Protection des pages selon le rôle | [ ] | … | … |
 | Contrôle des droits sur chaque route | [ ] | … | … |

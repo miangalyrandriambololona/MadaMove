@@ -20,6 +20,21 @@ class UserRepository
         return (int)$stmt->fetchColumn() > 0;
     }
 
+    public function findByEmail(string $email): ?array
+    {
+        $emailNormalise = mb_strtolower(trim($email));
+        $stmt = $this->db->prepare(
+            'SELECT id, nom, email, mot_de_passe_hash, role
+             FROM utilisateurs
+             WHERE LOWER(email) = :email
+             LIMIT 1'
+        );
+        $stmt->execute([':email' => $emailNormalise]);
+        $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $user !== false ? $user : null;
+    }
+
     public function createUser(array $data): int
     {
         $hash = password_hash((string)$data['mot_de_passe'], PASSWORD_DEFAULT);
