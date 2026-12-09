@@ -1,6 +1,10 @@
 <link rel="stylesheet" href="/css/style.css">
 
 <?php
+
+$pageTitle = 'Liste des clients — MadaMove';
+require_once __DIR__ . '/../partials/header.php';
+
 if (!function_exists("h")) {
     function h($texte)
     {
@@ -90,3 +94,4 @@ function numerosPages($page, $totalPages)
         <?php endif; ?>
     <?php endif; ?>
 </main>
+<?php require_once __DIR__ . '/../partials/footer.php'; ?>
