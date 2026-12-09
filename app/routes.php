@@ -3,15 +3,16 @@ require_once __DIR__ . '/repositories/ClientRepository.php';
 require_once __DIR__ . '/controllers/ClientController.php';
 require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/services/Validator.php';
-require_once __DIR__ . '/services/UserService.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 
 $pdo = Flight::get('db');
+
 Flight::map('notFound', function () {
     Flight::response()->status(404);
     Flight::render("erreurs/404", array("message" => "La page demandee n'existe pas."));
 });
 
+// Clients
 $clientRepo = new ClientRepository($pdo);
 $clientController = new ClientController($clientRepo);
 
@@ -34,10 +35,9 @@ Flight::route('POST /clients/@id/edit', [$clientController, 'update']);
 Flight::route('GET /clients/@id/delete', [$clientController, 'confirmDelete']);
 Flight::route('POST /clients/@id/delete', [$clientController, 'delete']);
 
-$userRepo = new UserRepository(db());
-$userService = new UserService($userRepo);
-$authController = new AuthController($userRepo, $userService);
+// Authentification - Inscription
+$userRepository = new UserRepository($pdo);
+$authController = new AuthController($userRepository);
 
-Flight::route("GET /inscription", array($authController, "formulaireInscription"));
-Flight::route("POST /inscription", array($authController, "inscrire"));
-
+Flight::route('GET /inscription', [$authController, 'registerForm']);
+Flight::route('POST /inscription', [$authController, 'register']);
