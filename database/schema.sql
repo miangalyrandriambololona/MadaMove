@@ -37,13 +37,24 @@ CREATE TABLE trajets (
     FOREIGN KEY (categorie_id) REFERENCES Categories(id) ON DELETE RESTRICT
 );
 
-CREATE TABLE reservations (
-    id             INTEGER PRIMARY KEY AUTOINCREMENT,
-    utilisateur_id INTEGER NOT NULL,
-    trajet_id      INTEGER NOT NULL,
-    nb_places      INTEGER NOT NULL DEFAULT 1 CHECK (nb_places > 0),
-    statut_id      INTEGER NOT NULL DEFAULT 1,
-    FOREIGN KEY (utilisateur_id) REFERENCES utilisateurs(id),
-    FOREIGN KEY (trajet_id)      REFERENCES trajets(id),
-    FOREIGN KEY (statut_id)      REFERENCES statuts(id)
+drop table reservations;
+
+create table order (
+    id integer primary key autoincrement,
+    user_id integer not null,
+    total_price integer not null,
+    status text not null default 'pending' check (status in ('pending', 'paid', 'cancelled')),
+    created_at text not null default (datetime('now')),
+    updated_at text not null default (datetime('now')),
+    foreign key (user_id) references utilisateurs(id)
+);
+
+create table orderLine (
+    id integer primary key autoincrement,
+    order_id integer not null,
+    trajet_id integer not null,
+    quantity integer not null default 1 check (quantity > 0),
+    price integer not null check (price >= 0),
+    foreign key (order_id) references order(id),
+    foreign key (trajet_id) references trajets(id)
 );
