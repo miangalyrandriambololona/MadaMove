@@ -1,6 +1,8 @@
 
 PRAGMA foreign_keys = ON;
 
+DROP TABLE IF EXISTS orderLine;
+DROP TABLE IF EXISTS "order";
 DROP TABLE IF EXISTS reservations;
 DROP TABLE IF EXISTS trajets;
 DROP TABLE IF EXISTS Categories;
@@ -14,11 +16,6 @@ CREATE TABLE utilisateurs (
     mot_de_passe_hash TEXT NOT NULL,
     role              TEXT NOT NULL DEFAULT 'utilisateur'
                       CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur'))
-);
-
-CREATE TABLE statuts (
-    id      INTEGER PRIMARY KEY,
-    libelle TEXT NOT NULL UNIQUE
 );
 
 CREATE TABLE Categories (
@@ -37,24 +34,30 @@ CREATE TABLE trajets (
     FOREIGN KEY (categorie_id) REFERENCES Categories(id) ON DELETE RESTRICT
 );
 
-drop table reservations;
-
-create table order (
-    id integer primary key autoincrement,
-    user_id integer not null,
-    total_price integer not null,
-    status text not null default 'pending' check (status in ('pending', 'paid', 'cancelled')),
-    created_at text not null default (datetime('now')),
-    updated_at text not null default (datetime('now')),
-    foreign key (user_id) references utilisateurs(id)
+CREATE TABLE "order" (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL,
+    total_price INTEGER NOT NULL DEFAULT 0 CHECK (total_price >= 0),
+    status      TEXT NOT NULL DEFAULT 'pending'
+                CHECK (status IN ('pending', 'validated', 'cancelled')),
+    created_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
+    FOREIGN KEY (user_id) REFERENCES utilisateurs(id) ON DELETE RESTRICT
 );
 
-create table orderLine (
-    id integer primary key autoincrement,
-    order_id integer not null,
-    trajet_id integer not null,
-    quantity integer not null default 1 check (quantity > 0),
-    price integer not null check (price >= 0),
-    foreign key (order_id) references order(id),
-    foreign key (trajet_id) references trajets(id)
+CREATE UNIQUE INDEX one_pending_order_per_user
+    ON "order" (user_id)
+    WHERE status = 'pending';
+
+CREATE TABLE orderLine (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL,
+    trajet_id INTEGER NOT NULL,
+    quantity INTEGER NOT NULL DEFAULT 1 CHECK (quantity > 0),
+    price    INTEGER NOT NULL CHECK (price >= 0),
+    FOREIGN KEY (order_id) REFERENCES "order"(id) ON DELETE CASCADE,
+    FOREIGN KEY (trajet_id) REFERENCES trajets(id) ON DELETE RESTRICT,
+    UNIQUE (order_id, trajet_id)
 );
+
+CREATE INDEX order_line_trajet_idx ON orderLine (trajet_id);

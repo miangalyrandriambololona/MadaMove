@@ -48,12 +48,19 @@ class ClientRepository
 
     public function listerReservationsClient($clientId)
     {
-        $sql = "SELECT r.id, r.nb_places, s.libelle AS statut, t.depart, t.destination, t.date_depart, t.prix, (t.prix * r.nb_places) AS montant
-                FROM reservations r
-                JOIN trajets t ON t.id = r.trajet_id
-                JOIN statuts s ON s.id = r.statut_id
-                WHERE r.utilisateur_id = :client_id
-                ORDER BY t.date_depart DESC, r.id DESC";
+        $sql = "SELECT ol.id, o.id AS order_id, ol.quantity AS nb_places,
+                       CASE o.status
+                           WHEN 'pending' THEN 'En attente'
+                           WHEN 'validated' THEN 'Confirmée'
+                           ELSE 'Annulée'
+                       END AS statut,
+                       t.depart, t.destination, t.date_depart, ol.price,
+                       (ol.price * ol.quantity) AS montant
+                FROM orderLine ol
+                JOIN \"order\" o ON o.id = ol.order_id
+                JOIN trajets t ON t.id = ol.trajet_id
+                WHERE o.user_id = :client_id
+                ORDER BY o.created_at DESC, o.id DESC, ol.id DESC";
         $stmt = $this->db->prepare($sql);
         $stmt->bindValue(":client_id", (int) $clientId, PDO::PARAM_INT);
         $stmt->execute();
@@ -119,7 +126,7 @@ public function create(array $data): int
     }
     public function aDesReservations(int $clientId): bool
     {
-        $sql = 'SELECT COUNT(*) FROM reservations WHERE utilisateur_id = :id';
+        $sql = 'SELECT COUNT(*) FROM "order" WHERE user_id = :id';
         $stmt = $this->db->prepare($sql);
         $stmt->execute([':id' => $clientId]);
         return (int)$stmt->fetchColumn() > 0;

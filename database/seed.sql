@@ -2,11 +2,6 @@
 
 PRAGMA foreign_keys = ON;
 
-INSERT INTO statuts (id, libelle) VALUES
-(1, 'En attente'),
-(2, 'Confirmée'),
-(3, 'Annulée');
-
 INSERT INTO utilisateurs (id, nom, email, mot_de_passe_hash, role) VALUES
 (1, 'Hery Andriamanana', 'admin@madamove.mg',        '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'administrateur'),
 (2, 'Soa Razafindrabe',  'gestionnaire@madamove.mg', '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'gestionnaire'),
@@ -24,8 +19,13 @@ INSERT INTO trajets (id, depart, destination, date_depart, prix, nombre_places, 
 (3, 'Antananarivo', 'Mahajanga',    '2026-12-17 05:00:00', 55000, 16, 3),
 (4, 'Antananarivo', 'Fianarantsoa', '2026-12-18 06:30:00', 40000, 18, 1);
 
-INSERT INTO reservations (id, utilisateur_id, trajet_id, nb_places, statut_id) VALUES
-(1, 3, 1, 2, 2),
-(2, 4, 1, 1, 1),
-(3, 4, 2, 3, 2),
-(4, 3, 3, 1, 3);
+INSERT INTO "order" (id, user_id, total_price, status) VALUES
+(1, 3, 75000, 'pending'),
+(2, 4, 135000, 'validated'),
+(3, 3, 55000, 'cancelled');
+
+INSERT INTO orderLine (id, order_id, trajet_id, quantity, price) VALUES
+(1, 1, 1, 2, 15000),
+(2, 1, 2, 1, 45000),
+(3, 2, 2, 3, 45000),
+(4, 3, 3, 1, 55000);
