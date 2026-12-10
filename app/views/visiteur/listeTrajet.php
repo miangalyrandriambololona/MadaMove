@@ -31,7 +31,11 @@ require_once __DIR__ . '/../partials/header.php';
                     <td><?= (int) $trajet['places_disponibles'] ?></td>
                     <td>
                         <a href="/trajets/<?= (int) $trajet['id'] ?>">Voir le détail</a>
-                        <a href="/connexion">Connectez-vous pour réserver</a>
+                        <?php if ((int) $trajet['places_disponibles'] > 0): ?>
+                            <a href="/connexion">Connectez-vous pour réserver</a>
+                        <?php else: ?>
+                            <span>Complet</span>
+                        <?php endif; ?>
                     </td>
                 </tr>
             <?php endforeach; ?>

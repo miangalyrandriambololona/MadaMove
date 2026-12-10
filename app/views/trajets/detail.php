@@ -39,7 +39,7 @@ require_once __DIR__ . '/../partials/header.php';
                max="<?= (int) $trajet['places_disponibles'] ?>" value="1" required>
         <button type="submit">Réserver</button>
     </form>
-<?php elseif ((int) $trajet['places_disponibles'] === 0): ?>
+<?php elseif ((int) $trajet['places_disponibles'] <= 0): ?>
     <p>Ce trajet est complet.</p>
 <?php elseif (!RoleMiddleware::aRole(['utilisateur'])): ?>
     <p><a href="/connexion">Connectez-vous pour réserver</a></p>

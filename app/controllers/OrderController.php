@@ -89,7 +89,7 @@ class OrderController
 
     public function listerAValider(): void
     {
-        Flight::render('admin/listeReservation', [
+        Flight::render('admin/listeOrder', [
             'orders' => $this->orderRepo->listerOrdersEnAttente(),
         ]);
     }
