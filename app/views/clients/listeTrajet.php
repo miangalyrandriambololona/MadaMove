@@ -17,6 +17,7 @@ require_once __DIR__ . '/../partials/header.php';
                 <th>Catégorie</th>
                 <th>Prix</th>
                 <th>Places disponibles</th>
+                <th></th>
             </tr>
         </thead>
         <tbody>
@@ -28,6 +29,7 @@ require_once __DIR__ . '/../partials/header.php';
                     <td><?= $e((string) $trajet['categorie']) ?></td>
                     <td><?= number_format((int) $trajet['prix'], 0, ',', ' ') ?> Ar</td>
                     <td><?= (int) $trajet['nombre_places'] ?></td>
+                    <td><a href="/trajets/<?= (int) $trajet['id'] ?>">Voir le détail</a></td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

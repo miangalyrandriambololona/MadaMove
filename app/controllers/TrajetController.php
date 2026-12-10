@@ -24,4 +24,21 @@ class TrajetController
             'trajets' => $this->trajetRepo->listerTrajets(),
         ]);
     }
+
+    public function afficherDetail(int $id): void
+    {
+        $trajet = $id > 0 ? $this->trajetRepo->trouverTrajetParId($id) : null;
+
+        if ($trajet === null) {
+            Flight::response()->status(404);
+            Flight::render('erreurs/404', [
+                'message' => "Ce trajet n'existe pas ou n'existe plus.",
+            ]);
+            return;
+        }
+
+        Flight::render('trajets/detail', [
+            'trajet' => $trajet,
+        ]);
+    }
 }
