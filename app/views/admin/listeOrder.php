@@ -38,6 +38,9 @@ require_once __DIR__ . '/../partials/header.php';
             <form action="/admin/orders/<?= (int) $order['id'] ?>/valider" method="POST">
                 <button type="submit">Valider la commande</button>
             </form>
+            <form action="/admin/orders/<?= (int) $order['id'] ?>/refuser" method="POST">
+                <button type="submit">Refuser la commande</button>
+            </form>
         </section>
     <?php endforeach; ?>
 <?php endif; ?>

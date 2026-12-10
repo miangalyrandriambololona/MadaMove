@@ -52,6 +52,7 @@ class ClientRepository
                        CASE o.status
                            WHEN 'pending' THEN 'En attente'
                            WHEN 'validated' THEN 'Confirmée'
+                           WHEN 'rejected' THEN 'Refusée'
                            ELSE 'Annulée'
                        END AS statut,
                        t.depart, t.destination, t.date_depart, ol.price,

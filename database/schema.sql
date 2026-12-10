@@ -39,7 +39,7 @@ CREATE TABLE "order" (
     user_id     INTEGER NOT NULL,
     total_price INTEGER NOT NULL DEFAULT 0 CHECK (total_price >= 0),
     status      TEXT NOT NULL DEFAULT 'pending'
-                CHECK (status IN ('pending', 'validated', 'cancelled')),
+                CHECK (status IN ('pending', 'validated', 'cancelled', 'rejected')),
     created_at  TEXT NOT NULL DEFAULT (datetime('now')),
     updated_at  TEXT NOT NULL DEFAULT (datetime('now')),
     FOREIGN KEY (user_id) REFERENCES utilisateurs(id) ON DELETE RESTRICT

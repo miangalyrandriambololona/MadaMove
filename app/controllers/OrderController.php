@@ -108,4 +108,19 @@ class OrderController
 
         Flight::redirect('/admin/reservations');
     }
+
+    public function refuserOrder(int $orderId): void
+    {
+        try {
+            $this->orderRepo->refuserOrder($orderId);
+            $_SESSION['flash_success'] = 'La commande a été refusée.';
+        } catch (DomainException $e) {
+            $_SESSION['flash_error'] = $e->getMessage();
+        } catch (Throwable $e) {
+            error_log('Erreur refus commande : ' . $e->getMessage());
+            $_SESSION['flash_error'] = 'Impossible de refuser cette commande pour le moment.';
+        }
+
+        Flight::redirect('/admin/reservations');
+    }
 }

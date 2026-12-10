@@ -86,6 +86,11 @@ Flight::route('POST /admin/orders/@id:[0-9]+/valider', function ($id) use ($orde
     $orderController->validOrder((int) $id);
 });
 
+Flight::route('POST /admin/orders/@id:[0-9]+/refuser', function ($id) use ($orderController) {
+    RoleMiddleware::verifierAccesRoute(['administrateur']);
+    $orderController->refuserOrder((int) $id);
+});
+
 Flight::route('GET /clients', function () use ($clientController) {
     RoleMiddleware::verifierAccesPage(['utilisateur', 'gestionnaire', 'administrateur']);
     $clientController->index();

@@ -228,6 +228,20 @@ class OrderRepository
         });
     }
 
+    public function refuserOrder(int $orderId): void
+    {
+        $stmt = $this->db->prepare(
+            'UPDATE "order"
+             SET status = \'rejected\', updated_at = datetime(\'now\')
+             WHERE id = :id AND status = \'pending\''
+        );
+        $stmt->execute([':id' => $orderId]);
+
+        if ($stmt->rowCount() !== 1) {
+            throw new DomainException('Cette commande n’est plus en attente de traitement.');
+        }
+    }
+
     private function trouverOrderIdEnAttente(int $userId): ?int
     {
         $stmt = $this->db->prepare(
