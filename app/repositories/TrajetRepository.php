@@ -25,7 +25,7 @@ class TrajetRepository
     public function trouverTrajetParId(int $id): ?array
     {
         $sql = "SELECT t.id, t.depart, t.destination, t.date_depart, t.prix, t.nombre_places,
-                       c.libelle AS categorie
+                       t.categorie_id, c.libelle AS categorie
                 FROM trajets t
                 JOIN Categories c ON c.id = t.categorie_id
                 WHERE t.id = :id
@@ -37,5 +37,43 @@ class TrajetRepository
         $trajet = $stmt->fetch(PDO::FETCH_ASSOC);
 
         return $trajet === false ? null : $trajet;
+    }
+
+    public function listerCategories(): array
+    {
+        $stmt = $this->db->query('SELECT id, libelle FROM Categories ORDER BY id ASC');
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function categorieExiste(int $id): bool
+    {
+        $stmt = $this->db->prepare('SELECT COUNT(*) FROM Categories WHERE id = :id');
+        $stmt->execute([':id' => $id]);
+
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function modifier(int $id, array $donnees): bool
+    {
+        $sql = 'UPDATE trajets
+                SET depart = :depart,
+                    destination = :destination,
+                    date_depart = :date_depart,
+                    prix = :prix,
+                    nombre_places = :nombre_places,
+                    categorie_id = :categorie_id
+                WHERE id = :id';
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':depart' => $donnees['depart'],
+            ':destination' => $donnees['destination'],
+            ':date_depart' => $donnees['date_depart'],
+            ':prix' => $donnees['prix'],
+            ':nombre_places' => $donnees['nombre_places'],
+            ':categorie_id' => $donnees['categorie_id'],
+            ':id' => $id,
+        ]);
     }
 }

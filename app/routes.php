@@ -32,6 +32,16 @@ Flight::route('GET /trajets/@id:[0-9]+', function ($id) use ($trajetController) 
     $trajetController->afficherDetail((int) $id);
 });
 
+Flight::route('GET /trajets/@id:[0-9]+/modifier', function ($id) use ($trajetController) {
+    RoleMiddleware::verifierAccesPage(['administrateur']);
+    $trajetController->modifierFormulaire((int) $id);
+});
+
+Flight::route('POST /trajets/@id:[0-9]+/modifier', function ($id) use ($trajetController) {
+    RoleMiddleware::verifierAccesRoute(['administrateur']);
+    $trajetController->modifier((int) $id);
+});
+
 Flight::route('GET /clients', function () use ($clientController) {
     RoleMiddleware::verifierAccesPage(['utilisateur', 'gestionnaire', 'administrateur']);
     $clientController->index();

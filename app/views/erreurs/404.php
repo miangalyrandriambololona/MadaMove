@@ -12,6 +12,6 @@ if (!function_exists("h")) {
     <h1>Page introuvable (erreur 404)</h1>
     <p><?= h($message) ?></p>
     <p>
-        <a href="/clients">Retour a la liste des clients</a>
+        <a href="/">Retour à l’accueil</a>
     </p>
 </main>
