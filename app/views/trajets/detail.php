@@ -4,6 +4,7 @@ $dateDepart = DateTime::createFromFormat('Y-m-d H:i:s', (string) $trajet['date_d
 $dateDepartAffichee = $dateDepart
     ? $dateDepart->format('d/m/Y à H:i')
     : (string) $trajet['date_depart'];
+$estVisiteur = RoleMiddleware::roleActuel() === 'visiteur';
 require_once __DIR__ . '/../partials/header.php';
 ?>
 
@@ -41,7 +42,7 @@ require_once __DIR__ . '/../partials/header.php';
     </form>
 <?php elseif ((int) $trajet['places_disponibles'] <= 0): ?>
     <p>Ce trajet est complet.</p>
-<?php elseif (!RoleMiddleware::aRole(['utilisateur'])): ?>
+<?php elseif ($estVisiteur): ?>
     <p><a href="/connexion">Connectez-vous pour réserver</a></p>
 <?php endif; ?>
 
