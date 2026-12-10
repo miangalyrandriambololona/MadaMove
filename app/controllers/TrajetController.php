@@ -60,7 +60,6 @@ class TrajetController
         unset($_SESSION['trajet_form_errors'], $_SESSION['trajet_form_old']);
 
         Flight::render('trajets/formulaire', [
-            'trajet' => $trajet,
             'categories' => $this->trajetRepo->listerCategories(),
             'erreurs' => $erreurs,
             'ancienneSaisie' => $ancienneSaisie,
@@ -173,9 +172,11 @@ class TrajetController
         ];
         $erreurs = [];
 
-        foreach (['depart' => 'départ', 'destination' => 'destination'] as $champ => $libelle) {
+        foreach (['depart', 'destination'] as $champ) {
             if ($ancienneSaisie[$champ] === '') {
-                $erreurs[$champ] = 'Le ' . $libelle . ' est obligatoire.';
+                $erreurs[$champ] = $champ === 'depart'
+                    ? 'Le lieu de départ est obligatoire.'
+                    : 'La destination est obligatoire.';
             } elseif (mb_strlen($ancienneSaisie[$champ]) > 120) {
                 $erreurs[$champ] = 'Ce champ ne doit pas dépasser 120 caractères.';
             }

@@ -10,8 +10,8 @@
 |---|---|
 | Membre 1 (user git) | koalaa69 |
 | ETU 1 (numéro étudiant du membre 1) | 4186 |
-| Membre 2 (user git) |  |
-| ETU 2 (numéro étudiant du membre 2) | … |
+| Membre 2 (user git) | miangalyrandriambololona  |
+| ETU 2 (numéro étudiant du membre 2) | 4230 |
 | Contexte choisi (gargote, papeterie, autre) | taxi brousse |
 | Nom du projet | MadaMove |
 | Adresse du dépôt Git | … |
@@ -57,7 +57,7 @@
 | Liste des produits avec leur catégorie | [x] |10/12/2026 | ETU 1 |
 | Détail d'un produit | [x] | 10/12/2026 | ETU 1 |
 | Création et modification d'un produit (prix, stock, catégorie) | [x] | 10/12/2026 | ETU 1 |
-| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [ ] | … | … |
+| Droits : lecture pour l'utilisateur, écriture pour le gestionnaire | [x] | 10/12/2026 | ETU 1 |
 
 **Choix de modélisation justifiés (clés étrangères, contraintes sur le prix et le stock) :**
 
