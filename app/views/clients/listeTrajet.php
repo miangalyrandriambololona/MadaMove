@@ -28,8 +28,21 @@ require_once __DIR__ . '/../partials/header.php';
                     <td><?= $e((string) $trajet['date_depart']) ?></td>
                     <td><?= $e((string) $trajet['categorie']) ?></td>
                     <td><?= number_format((int) $trajet['prix'], 0, ',', ' ') ?> Ar</td>
-                    <td><?= (int) $trajet['nombre_places'] ?></td>
-                    <td><a href="/trajets/<?= (int) $trajet['id'] ?>">Voir le détail</a></td>
+                    <td><?= (int) $trajet['places_disponibles'] ?></td>
+                    <td>
+                        <a href="/trajets/<?= (int) $trajet['id'] ?>">Voir le détail</a>
+                        <?php if ((int) $trajet['places_disponibles'] > 0): ?>
+                            <form action="/orders/ajout" method="POST">
+                                <input type="hidden" name="trajet_id" value="<?= (int) $trajet['id'] ?>">
+                                <label for="quantity-<?= (int) $trajet['id'] ?>">Places</label>
+                                <input type="number" id="quantity-<?= (int) $trajet['id'] ?>" name="quantity"
+                                       min="1" max="<?= (int) $trajet['places_disponibles'] ?>" value="1" required>
+                                <button type="submit">Réserver</button>
+                            </form>
+                        <?php else: ?>
+                            <span>Complet</span>
+                        <?php endif; ?>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

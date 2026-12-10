@@ -28,8 +28,11 @@ require_once __DIR__ . '/../partials/header.php';
                     <td><?= $e((string) $trajet['date_depart']) ?></td>
                     <td><?= $e((string) $trajet['categorie']) ?></td>
                     <td><?= number_format((int) $trajet['prix'], 0, ',', ' ') ?> Ar</td>
-                    <td><?= (int) $trajet['nombre_places'] ?></td>
-                    <td><a href="/trajets/<?= (int) $trajet['id'] ?>">Voir le détail</a></td>
+                    <td><?= (int) $trajet['places_disponibles'] ?></td>
+                    <td>
+                        <a href="/trajets/<?= (int) $trajet['id'] ?>">Voir le détail</a>
+                        <a href="/connexion">Connectez-vous pour réserver</a>
+                    </td>
                 </tr>
             <?php endforeach; ?>
         </tbody>

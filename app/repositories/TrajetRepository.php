@@ -12,6 +12,12 @@ class TrajetRepository
     public function listerTrajets()
     {
         $sql = "SELECT t.id, t.depart, t.destination, t.date_depart, t.prix, t.nombre_places,
+                       t.nombre_places - COALESCE((
+                           SELECT SUM(ol.quantity)
+                           FROM orderLine ol
+                           JOIN \"order\" o ON o.id = ol.order_id
+                           WHERE ol.trajet_id = t.id AND o.status = 'validated'
+                       ), 0) AS places_disponibles,
                        c.libelle AS categorie
                 FROM trajets t
                 JOIN Categories c ON c.id = t.categorie_id
@@ -25,7 +31,14 @@ class TrajetRepository
     public function trouverTrajetParId(int $id): ?array
     {
         $sql = "SELECT t.id, t.depart, t.destination, t.date_depart, t.prix, t.nombre_places,
-                       t.categorie_id, c.libelle AS categorie
+                       t.categorie_id,
+                       t.nombre_places - COALESCE((
+                           SELECT SUM(ol.quantity)
+                           FROM orderLine ol
+                           JOIN \"order\" o ON o.id = ol.order_id
+                           WHERE ol.trajet_id = t.id AND o.status = 'validated'
+                       ), 0) AS places_disponibles,
+                       c.libelle AS categorie
                 FROM trajets t
                 JOIN Categories c ON c.id = t.categorie_id
                 WHERE t.id = :id

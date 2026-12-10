@@ -28,8 +28,22 @@ require_once __DIR__ . '/../partials/header.php';
     <dd><?= number_format((int) $trajet['prix'], 0, ',', ' ') ?> Ar</dd>
 
     <dt>Places disponibles</dt>
-    <dd><?= (int) $trajet['nombre_places'] ?></dd>
+    <dd><?= (int) $trajet['places_disponibles'] ?></dd>
 </dl>
+
+<?php if (RoleMiddleware::aRole(['utilisateur']) && (int) $trajet['places_disponibles'] > 0): ?>
+    <form action="/orders/ajout" method="POST">
+        <input type="hidden" name="trajet_id" value="<?= (int) $trajet['id'] ?>">
+        <label for="quantity">Nombre de places à réserver</label>
+        <input type="number" id="quantity" name="quantity" min="1"
+               max="<?= (int) $trajet['places_disponibles'] ?>" value="1" required>
+        <button type="submit">Réserver</button>
+    </form>
+<?php elseif ((int) $trajet['places_disponibles'] === 0): ?>
+    <p>Ce trajet est complet.</p>
+<?php elseif (!RoleMiddleware::aRole(['utilisateur'])): ?>
+    <p><a href="/connexion">Connectez-vous pour réserver</a></p>
+<?php endif; ?>
 
 <?php if (RoleMiddleware::aRole(['administrateur'])): ?>
     <p><a href="/trajets/<?= (int) $trajet['id'] ?>/modifier">Modifier ce trajet</a></p>
