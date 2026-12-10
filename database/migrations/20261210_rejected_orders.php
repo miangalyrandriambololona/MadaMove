@@ -11,6 +11,7 @@ $db->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
 $stmt = $db->query("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'order'");
 $schema = $stmt->fetchColumn();
+$stmt->closeCursor();
 if ($schema === false) {
     throw new RuntimeException('La table order est absente; la migration est impossible.');
 }
@@ -20,7 +21,9 @@ if (stripos((string) $schema, "'rejected'") !== false) {
 }
 
 $stmt = $db->query("SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'orderLine'");
-if ((int) $stmt->fetchColumn() === 0) {
+$orderLineExists = (int) $stmt->fetchColumn() > 0;
+$stmt->closeCursor();
+if (!$orderLineExists) {
     throw new RuntimeException('La table orderLine est absente; la migration est impossible.');
 }
 
