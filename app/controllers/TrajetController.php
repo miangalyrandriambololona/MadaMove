@@ -59,11 +59,15 @@ class TrajetController
         ];
         unset($_SESSION['trajet_form_errors'], $_SESSION['trajet_form_old']);
 
-        Flight::render('trajets/modifier', [
+        Flight::render('trajets/formulaire', [
             'trajet' => $trajet,
             'categories' => $this->trajetRepo->listerCategories(),
             'erreurs' => $erreurs,
             'ancienneSaisie' => $ancienneSaisie,
+            'titrePage' => 'Modifier le trajet',
+            'actionFormulaire' => '/trajets/' . $id . '/modifier',
+            'urlAnnulation' => '/trajets/' . $id,
+            'libelleBouton' => 'Enregistrer les modifications',
         ]);
     }
 
@@ -76,7 +80,84 @@ class TrajetController
             return;
         }
 
-        $saisie = Flight::request()->data->getData();
+        $validation = $this->validerSaisie(Flight::request()->data->getData());
+        if ($validation['erreurs'] !== []) {
+            $_SESSION['trajet_form_errors'] = $validation['erreurs'];
+            $_SESSION['trajet_form_old'] = $validation['ancienneSaisie'];
+            Flight::redirect('/trajets/' . $id . '/modifier');
+            return;
+        }
+
+        try {
+            $modificationReussie = $this->trajetRepo->modifier($id, $validation['donnees']);
+            if (!$modificationReussie) {
+                throw new RuntimeException('La requête de modification du trajet a échoué.');
+            }
+            $_SESSION['flash_success'] = 'Le trajet a bien été modifié.';
+            Flight::redirect('/trajets/' . $id);
+        } catch (Throwable $e) {
+            error_log('Erreur modification trajet : ' . $e->getMessage());
+            $_SESSION['trajet_form_errors'] = [
+                'general' => 'Une erreur est survenue lors de la modification du trajet.',
+            ];
+            $_SESSION['trajet_form_old'] = $validation['ancienneSaisie'];
+            Flight::redirect('/trajets/' . $id . '/modifier');
+        }
+    }
+
+    public function creerFormulaire(): void
+    {
+        $erreurs = $_SESSION['trajet_create_errors'] ?? [];
+        $ancienneSaisie = $_SESSION['trajet_create_old'] ?? [
+            'depart' => '',
+            'destination' => '',
+            'date_depart' => '',
+            'prix' => '',
+            'nombre_places' => '',
+            'categorie_id' => '',
+        ];
+        unset($_SESSION['trajet_create_errors'], $_SESSION['trajet_create_old']);
+
+        Flight::render('trajets/formulaire', [
+            'categories' => $this->trajetRepo->listerCategories(),
+            'erreurs' => $erreurs,
+            'ancienneSaisie' => $ancienneSaisie,
+            'titrePage' => 'Créer un trajet',
+            'actionFormulaire' => '/trajets/nouveau',
+            'urlAnnulation' => '/trajets',
+            'libelleBouton' => 'Créer le trajet',
+        ]);
+    }
+
+    public function creer(): void
+    {
+        $validation = $this->validerSaisie(Flight::request()->data->getData());
+        if ($validation['erreurs'] !== []) {
+            $_SESSION['trajet_create_errors'] = $validation['erreurs'];
+            $_SESSION['trajet_create_old'] = $validation['ancienneSaisie'];
+            Flight::redirect('/trajets/nouveau');
+            return;
+        }
+
+        try {
+            $trajetId = $this->trajetRepo->creer($validation['donnees']);
+            if ($trajetId < 1) {
+                throw new RuntimeException('La création du trajet a échoué.');
+            }
+            $_SESSION['flash_success'] = 'Le trajet a bien été créé.';
+            Flight::redirect('/trajets/' . $trajetId);
+        } catch (Throwable $e) {
+            error_log('Erreur création trajet : ' . $e->getMessage());
+            $_SESSION['trajet_create_errors'] = [
+                'general' => 'Une erreur est survenue lors de la création du trajet.',
+            ];
+            $_SESSION['trajet_create_old'] = $validation['ancienneSaisie'];
+            Flight::redirect('/trajets/nouveau');
+        }
+    }
+
+    private function validerSaisie(array $saisie): array
+    {
         $valeur = static function (string $champ) use ($saisie): string {
             return isset($saisie[$champ]) && is_scalar($saisie[$champ])
                 ? trim((string) $saisie[$champ])
@@ -123,32 +204,23 @@ class TrajetController
             $erreurs['categorie_id'] = 'Sélectionnez une catégorie valide.';
         }
 
-        if ($erreurs !== []) {
-            $_SESSION['trajet_form_errors'] = $erreurs;
-            $_SESSION['trajet_form_old'] = $ancienneSaisie;
-            Flight::redirect('/trajets/' . $id . '/modifier');
-            return;
-        }
-
-        try {
-            $this->trajetRepo->modifier($id, [
+        $donnees = null;
+        if ($erreurs === []) {
+            $donnees = [
                 'depart' => $ancienneSaisie['depart'],
                 'destination' => $ancienneSaisie['destination'],
                 'date_depart' => $dateDepart->format('Y-m-d H:i:s'),
                 'prix' => $prix,
                 'nombre_places' => $nombrePlaces,
                 'categorie_id' => $categorieId,
-            ]);
-            $_SESSION['flash_success'] = 'Le trajet a bien été modifié.';
-            Flight::redirect('/trajets/' . $id);
-        } catch (Throwable $e) {
-            error_log('Erreur modification trajet : ' . $e->getMessage());
-            $_SESSION['trajet_form_errors'] = [
-                'general' => 'Une erreur est survenue lors de la modification du trajet.',
             ];
-            $_SESSION['trajet_form_old'] = $ancienneSaisie;
-            Flight::redirect('/trajets/' . $id . '/modifier');
         }
+
+        return [
+            'ancienneSaisie' => $ancienneSaisie,
+            'erreurs' => $erreurs,
+            'donnees' => $donnees,
+        ];
     }
 
     private function afficherIntrouvable(): void

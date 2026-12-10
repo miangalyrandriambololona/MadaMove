@@ -76,4 +76,23 @@ class TrajetRepository
             ':id' => $id,
         ]);
     }
+
+    public function creer(array $donnees): int
+    {
+        $sql = 'INSERT INTO trajets
+                    (depart, destination, date_depart, prix, nombre_places, categorie_id)
+                VALUES
+                    (:depart, :destination, :date_depart, :prix, :nombre_places, :categorie_id)';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute([
+            ':depart' => $donnees['depart'],
+            ':destination' => $donnees['destination'],
+            ':date_depart' => $donnees['date_depart'],
+            ':prix' => $donnees['prix'],
+            ':nombre_places' => $donnees['nombre_places'],
+            ':categorie_id' => $donnees['categorie_id'],
+        ]);
+
+        return (int) $this->db->lastInsertId();
+    }
 }

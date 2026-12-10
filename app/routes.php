@@ -28,6 +28,16 @@ Flight::route('GET /trajets', function () use ($trajetController) {
     $trajetController->listerTrajets();
 });
 
+Flight::route('GET /trajets/nouveau', function () use ($trajetController) {
+    RoleMiddleware::verifierAccesPage(['administrateur']);
+    $trajetController->creerFormulaire();
+});
+
+Flight::route('POST /trajets/nouveau', function () use ($trajetController) {
+    RoleMiddleware::verifierAccesRoute(['administrateur']);
+    $trajetController->creer();
+});
+
 Flight::route('GET /trajets/@id:[0-9]+', function ($id) use ($trajetController) {
     $trajetController->afficherDetail((int) $id);
 });

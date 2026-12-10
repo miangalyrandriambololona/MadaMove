@@ -1,16 +1,15 @@
 <?php
-$pageTitle = 'Modifier le trajet — MadaMove';
-$trajetId = (int) $trajet['id'];
+$pageTitle = $titrePage . ' — MadaMove';
 require_once __DIR__ . '/../partials/header.php';
 ?>
 
-<h1>Modifier le trajet</h1>
+<h1><?= $e($titrePage) ?></h1>
 
 <?php if (!empty($erreurs['general'])): ?>
     <p class="alert alert-error" role="alert"><?= $e($erreurs['general']) ?></p>
 <?php endif; ?>
 
-<form action="/trajets/<?= $trajetId ?>/modifier" method="POST">
+<form action="<?= $e($actionFormulaire) ?>" method="POST">
     <div>
         <label for="depart">Départ</label>
         <input type="text" id="depart" name="depart" maxlength="120" required
@@ -73,8 +72,8 @@ require_once __DIR__ . '/../partials/header.php';
     </div>
 
     <p>
-        <button type="submit">Enregistrer les modifications</button>
-        <a href="/trajets/<?= $trajetId ?>">Annuler</a>
+        <button type="submit"><?= $e($libelleBouton) ?></button>
+        <a href="<?= $e($urlAnnulation) ?>">Annuler</a>
     </p>
 </form>
 

@@ -5,6 +5,10 @@ require_once __DIR__ . '/../partials/header.php';
 
 <h1>Liste des trajets</h1>
 
+<?php if (RoleMiddleware::aRole(['administrateur'])): ?>
+    <p><a href="/trajets/nouveau">Créer un trajet</a></p>
+<?php endif; ?>
+
 <?php if (empty($trajets)): ?>
     <p>Aucun trajet disponible pour le moment.</p>
 <?php else: ?>
