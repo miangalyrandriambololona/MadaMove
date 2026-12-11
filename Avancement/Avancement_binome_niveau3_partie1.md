@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (user git) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (user git) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (user git) | koalaa69 |
+| ETU 1 (numéro étudiant du membre 1) | 4286 |
+| Membre 2 (user git) | miangalyrandriambololona |
+| ETU 2 (numéro étudiant du membre 2) | 4230 |
+| Contexte choisi (gargote, papeterie, autre) | taxi-brousse |
+| Nom du projet | MadaMove |
+| Adresse du dépôt Git | https://github.com/miangalyrandriambololona/MadaMove |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -49,7 +49,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 2 |
 | Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
 | Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
 | Page de saisie du nouveau mot de passe | [ ] | … | … |

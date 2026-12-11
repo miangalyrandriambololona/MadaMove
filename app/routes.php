@@ -139,3 +139,6 @@ Flight::route('POST /inscription', [$authController, 'register']);
 Flight::route('GET /connexion', [$authController, 'loginForm']);
 Flight::route('POST /connexion', [$authController, 'login']);
 Flight::route('POST /deconnexion', [$authController, 'logout']);
+
+Flight::route('GET /mot-de-passe-oublie', [$authController, 'showForgotPassword']);
+Flight::route('POST /mot-de-passe-oublie', [$authController, 'handleForgotPassword']);

@@ -235,4 +235,37 @@ class AuthController
 
         Flight::redirect('/connexion');
     }
+    public function showForgotPassword(): void
+    {
+        Flight::render('auth/mot_de_passe_oublie', [
+            'message' => null,
+            'error' => null,
+            'email' => ''
+        ]);
+    }
+
+    public function handleForgotPassword(): void
+    {
+        $request = Flight::request();
+        $email = trim((string) $request->data->email);
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Flight::render('auth/mot_de_passe_oublie', [
+                'message' => null,
+                'error' => 'Veuillez saisir une adresse e-mail valide.',
+                'email' => $email
+            ]);
+            return;
+        }
+
+        // TODO (étapes suivantes) :
+        // 1. Vérifier le taux de demandes (limite par adresse/période)
+        // 2. Si l'utilisateur existe, générer le jeton + expiration et envoyer/simuler le lien
+
+        Flight::render('auth/mot_de_passe_oublie', [
+            'message' => 'Si un compte est associé à cette adresse, un lien de réinitialisation a été envoyé.',
+            'error' => null,
+            'email' => ''
+        ]);
+    }
 }
