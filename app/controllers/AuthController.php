@@ -266,6 +266,8 @@ public function handleForgotPassword(): void
 
             if ($user !== null && !empty($user['id'])) {
                 $token = $this->resetRepo->creerJeton((int) $user['id'], 30);
+                $lien  = 'http://127.0.0.1:8000/reinitialiser-mot-de-passe?token=' . urlencode($token);
+                $this->envoyerLienSimulation($email, $lien);
             }
         } catch (Throwable $e) {
             error_log('Erreur génération jeton mot de passe oublié : ' . $e->getMessage());
@@ -277,4 +279,22 @@ public function handleForgotPassword(): void
             'email'   => '',
         ]);
     }
+    private function envoyerLienSimulation(string $email, string $lien): void
+{
+    $dossier = dirname(__DIR__, 2) . '/storage/logs';
+    if (!is_dir($dossier)) {
+        @mkdir($dossier, 0775, true);
+    }
+
+    $ligne = sprintf(
+        "[%s] E-mail : %s | Lien : %s\n",
+        date('Y-m-d H:i:s'),
+        $email,
+        $lien
+    );
+
+    if (@file_put_contents($dossier . '/reset_links.log', $ligne, FILE_APPEND) === false) {
+        error_log('Lien de réinitialisation simulé (' . $email . ') : ' . $lien);
+    }
+}
 }
