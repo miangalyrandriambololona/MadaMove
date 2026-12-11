@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | En cours | … |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 2 |
 | Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 2 |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 2 |
 | Page de saisie du nouveau mot de passe | [ ] | … | … |
 | Jeton à usage unique, invalidé après emploi | [ ] | … | … |
 | Message identique que le compte existe ou non | [ ] | … | … |

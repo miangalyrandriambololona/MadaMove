@@ -38,4 +38,42 @@ class PasswordResetRepository
 
         return $jetonClair;
     }
+public function trouverJetonValide(string $tokenBrut): ?array
+    {
+        if ($tokenBrut === '') {
+            return null;
+        }
+
+        $tokenHash  = hash('sha256', $tokenBrut);
+        $maintenant = (new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
+
+        $sql = 'SELECT id, user_id, expires_at, used_at
+                FROM password_resets
+                WHERE token_hash = :token_hash
+                  AND used_at IS NULL
+                  AND expires_at > :maintenant
+                ORDER BY id DESC
+                LIMIT 1';
+
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':token_hash' => $tokenHash,
+            ':maintenant' => $maintenant,
+        ]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+        return $row !== false ? $row : null;
+    }
+
+    public function marquerUtilise(int $id): bool
+    {
+        $maintenant = (new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
+        $sql        = 'UPDATE password_resets SET used_at = :maintenant WHERE id = :id';
+        $stmt       = $this->pdo->prepare($sql);
+
+        return $stmt->execute([
+            ':maintenant' => $maintenant,
+            ':id'         => $id,
+        ]);
+    }
 }
