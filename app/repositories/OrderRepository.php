@@ -28,23 +28,50 @@ class OrderRepository
         return $order;
     }
 
-    public function listerOrdersEnAttente(): array
+    public function listerOrdersEnAttente(array $filtres = []): array
     {
-        $stmt = $this->db->query(
-            'SELECT o.id, o.user_id, o.total_price, o.created_at, u.nom AS client
-             FROM "order" o
-             JOIN utilisateurs u ON u.id = o.user_id
-             WHERE o.status = \'pending\'
-             ORDER BY o.created_at ASC, o.id ASC'
-        );
-        $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        foreach ($orders as &$order) {
-            $order['lines'] = $this->lignesOrder((int) $order['id']);
+        $conditions = ["o.status = 'pending'"];
+        $parametres = [];
+        $filtresTexte = [
+            'client' => 'u.nom',
+            'created_at' => 'o.created_at',
+            'trajet' => "t.depart || ' ' || t.destination",
+            'date_depart' => 't.date_depart',
+        ];
+        foreach ($filtresTexte as $champ => $expression) {
+            if (($filtres[$champ] ?? '') !== '') {
+                $conditions[] = $expression . ' LIKE :' . $champ;
+                $parametres[':' . $champ] = '%' . $filtres[$champ] . '%';
+            }
         }
-        unset($order);
+        $filtresNumeriques = [
+            'order_id' => 'o.id',
+            'quantity' => 'ol.quantity',
+            'price' => 'ol.price',
+            'line_total' => '(ol.quantity * ol.price)',
+            'total_price' => 'o.total_price',
+        ];
+        foreach ($filtresNumeriques as $champ => $expression) {
+            if (($filtres[$champ] ?? '') !== '') {
+                $conditions[] = $expression . ' = :' . $champ;
+                $parametres[':' . $champ] = (int) $filtres[$champ];
+            }
+        }
 
-        return $orders;
+        $sql = 'SELECT o.id AS order_id, o.user_id, o.total_price, o.created_at,
+                       u.nom AS client, ol.id AS line_id, ol.trajet_id,
+                       ol.quantity, ol.price, (ol.quantity * ol.price) AS line_total,
+                       t.depart, t.destination, t.date_depart
+                FROM "order" o
+                JOIN utilisateurs u ON u.id = o.user_id
+                JOIN orderLine ol ON ol.order_id = o.id
+                JOIN trajets t ON t.id = ol.trajet_id
+                WHERE ' . implode(' AND ', $conditions) . '
+                ORDER BY o.created_at ASC, o.id ASC, ol.id ASC';
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($parametres);
+
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     public function ajoutOrder(int $userId, int $trajetId, int $quantity): int

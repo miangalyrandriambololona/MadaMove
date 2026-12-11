@@ -89,8 +89,50 @@ class OrderController
 
     public function listerAValider(): void
     {
+        $champsTexte = ['client', 'created_at', 'trajet', 'date_depart'];
+        $champsNumeriques = ['order_id', 'quantity', 'price', 'line_total', 'total_price'];
+        $filtres = [];
+        $erreursFiltre = [];
+        foreach ($champsTexte as $champ) {
+            $valeur = $_GET[$champ] ?? '';
+            if (!is_string($valeur)) {
+                $erreursFiltre[$champ] = 'Valeur de filtre invalide.';
+                continue;
+            }
+            $valeur = trim($valeur);
+            if (mb_strlen($valeur) > 100) {
+                $erreursFiltre[$champ] = 'Le filtre ne doit pas dépasser 100 caractères.';
+                continue;
+            }
+            $filtres[$champ] = $valeur;
+        }
+        foreach ($champsNumeriques as $champ) {
+            $valeur = $_GET[$champ] ?? '';
+            if (!is_string($valeur)) {
+                $erreursFiltre[$champ] = 'Valeur de filtre invalide.';
+                continue;
+            }
+            $valeur = trim($valeur);
+            if ($valeur === '') {
+                $filtres[$champ] = '';
+                continue;
+            }
+            $nombre = filter_var($valeur, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0],
+            ]);
+            if ($nombre === false) {
+                $erreursFiltre[$champ] = 'Saisissez un entier positif ou nul.';
+                continue;
+            }
+            $filtres[$champ] = (string) $nombre;
+        }
+
         Flight::render('admin/listeOrder', [
-            'orders' => $this->orderRepo->listerOrdersEnAttente(),
+            'orders' => $erreursFiltre === []
+                ? $this->orderRepo->listerOrdersEnAttente($filtres)
+                : [],
+            'filtres' => $filtres,
+            'erreursFiltre' => $erreursFiltre,
         ]);
     }
 
