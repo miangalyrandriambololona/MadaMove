@@ -313,4 +313,63 @@ public function showResetPassword(): void
             'errors'     => $errors,
         ]);
     }
+
+    public function handleResetPassword(): void
+    {
+        $this->demarrerSession();
+
+        $raw          = Flight::request()->data->getData();
+        $token        = trim((string)($raw['token'] ?? ''));
+        $motDePasse   = (string)($raw['mot_de_passe'] ?? '');
+        $confirmation = (string)($raw['mot_de_passe_confirmation'] ?? '');
+
+        $reset = $this->resetRepo->trouverJetonValide($token);
+        if ($reset === null) {
+            Flight::render('auth/reinitialiser_mot_de_passe', [
+                'token'      => '',
+                'tokenError' => 'Ce lien de réinitialisation est invalide ou a expiré.',
+                'errors'     => [],
+            ]);
+            return;
+        }
+
+        $errors = [];
+
+        if ($motDePasse === '') {
+            $errors['mot_de_passe'] = 'Le mot de passe est obligatoire.';
+        } elseif (mb_strlen($motDePasse) < 6) {
+            $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 6 caractères.';
+        }
+
+        if ($confirmation === '' || $motDePasse !== $confirmation) {
+            $errors['mot_de_passe_confirmation'] = 'La confirmation du mot de passe ne correspond pas.';
+        }
+
+        if (!empty($errors)) {
+            Flight::render('auth/reinitialiser_mot_de_passe', [
+                'token'      => $token,
+                'tokenError' => null,
+                'errors'     => $errors,
+            ]);
+            return;
+        }
+
+        try {
+            $userId = (int)($reset['user_id'] ?? 0);
+            $this->userRepo->updatePassword($userId, $motDePasse);
+            $this->resetRepo->marquerUtilise((int)$reset['id']);
+
+            $_SESSION['flash_success'] = 'Votre mot de passe a bien été réinitialisé. Vous pouvez maintenant vous connecter.';
+            Flight::redirect('/connexion');
+        } catch (Throwable $e) {
+            error_log('Erreur réinitialisation mot de passe : ' . $e->getMessage());
+            Flight::render('auth/reinitialiser_mot_de_passe', [
+                'token'      => $token,
+                'tokenError' => null,
+                'errors'     => [
+                    'general' => 'Une erreur est survenue lors de la réinitialisation.',
+                ],
+            ]);
+        }
+    }
 }

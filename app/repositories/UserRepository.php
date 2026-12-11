@@ -52,15 +52,16 @@ class UserRepository
 
         return (int)$this->db->lastInsertId();
     }
-    public function updatePassword(int $userId, string $plainPassword): bool
-{
-    $hash = password_hash($plainPassword, PASSWORD_DEFAULT);
-    $sql  = 'UPDATE utilisateurs SET mot_de_passe_hash = :hash WHERE id = :id';
-    $stmt = $this->pdo->prepare($sql);
+public function updatePassword(int $userId, string $plainPassword): bool
+    {
+        $hash = password_hash($plainPassword, PASSWORD_DEFAULT);
 
-    return $stmt->execute([
-        ':hash' => $hash,
-        ':id'   => $userId,
-    ]);
-}
+        $sql  = 'UPDATE utilisateurs SET mot_de_passe_hash = :hash WHERE id = :id';
+        $stmt = $this->db->prepare($sql);
+
+        return $stmt->execute([
+            ':hash' => $hash,
+            ':id'   => $userId,
+        ]);
+    }
 }
