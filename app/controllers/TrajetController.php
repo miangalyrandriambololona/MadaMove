@@ -13,6 +13,19 @@ class TrajetController
     {
         $role = RoleMiddleware::roleActuel();
         $vue = 'visiteur/listeTrajet';
+        $recherche = $_GET['q'] ?? '';
+        $erreurRecherche = '';
+
+        if (!is_string($recherche)) {
+            $recherche = '';
+            $erreurRecherche = 'La recherche doit être du texte.';
+        } else {
+            $recherche = trim($recherche);
+            if (mb_strlen($recherche) > 120) {
+                $recherche = mb_substr($recherche, 0, 120);
+                $erreurRecherche = 'La recherche ne doit pas dépasser 120 caractères.';
+            }
+        }
 
         if ($role === 'utilisateur') {
             $vue = 'clients/listeTrajet';
@@ -21,7 +34,9 @@ class TrajetController
         }
 
         Flight::render($vue, [
-            'trajets' => $this->trajetRepo->listerTrajets(),
+            'trajets' => $erreurRecherche === '' ? $this->trajetRepo->listerTrajets($recherche) : [],
+            'recherche' => $recherche,
+            'erreurRecherche' => $erreurRecherche,
         ]);
     }
 

@@ -9,21 +9,48 @@ class TrajetRepository
         $this->db = $db;
     }
 
-    public function listerTrajets()
+    public function listerTrajets(string $recherche = ''): array
     {
+        $conditions = [];
+        $parametres = [];
+        $champsRecherche = [
+            't.depart',
+            't.destination',
+            't.date_depart',
+            'c.libelle',
+            'CAST(t.prix AS TEXT)',
+            'CAST((t.nombre_places - COALESCE(reservees.places_reservees, 0)) AS TEXT)',
+        ];
+
+        $termes = preg_split('/\s+/u', trim($recherche), -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($termes ?: [] as $index => $terme) {
+            $correspondances = [];
+            foreach ($champsRecherche as $champIndex => $champ) {
+                $parametre = ':recherche_' . $index . '_' . $champIndex;
+                $correspondances[] = $champ . ' LIKE ' . $parametre;
+                $parametres[$parametre] = '%' . $terme . '%';
+            }
+            $conditions[] = '(' . implode(' OR ', $correspondances) . ')';
+        }
+
         $sql = "SELECT t.id, t.depart, t.destination, t.date_depart, t.prix, t.nombre_places,
-                       t.nombre_places - COALESCE((
-                           SELECT SUM(ol.quantity)
-                           FROM orderLine ol
-                           JOIN \"order\" o ON o.id = ol.order_id
-                           WHERE ol.trajet_id = t.id AND o.status = 'validated'
-                       ), 0) AS places_disponibles,
+                       t.nombre_places - COALESCE(reservees.places_reservees, 0) AS places_disponibles,
                        c.libelle AS categorie
                 FROM trajets t
                 JOIN Categories c ON c.id = t.categorie_id
-                ORDER BY t.date_depart ASC, t.id ASC";
+                LEFT JOIN (
+                    SELECT ol.trajet_id, SUM(ol.quantity) AS places_reservees
+                    FROM orderLine ol
+                    JOIN \"order\" o ON o.id = ol.order_id
+                    WHERE o.status = 'validated'
+                    GROUP BY ol.trajet_id
+                ) reservees ON reservees.trajet_id = t.id";
+        if ($conditions !== []) {
+            $sql .= ' WHERE ' . implode(' AND ', $conditions);
+        }
+        $sql .= ' ORDER BY t.date_depart ASC, t.id ASC';
         $stmt = $this->db->prepare($sql);
-        $stmt->execute();
+        $stmt->execute($parametres);
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }

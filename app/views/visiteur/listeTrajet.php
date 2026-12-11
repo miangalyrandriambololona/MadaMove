@@ -5,8 +5,24 @@ require_once __DIR__ . '/../partials/header.php';
 
 <h1>Liste des trajets</h1>
 
+<form action="/trajets" method="GET" role="search">
+    <label for="recherche-trajets">Rechercher un trajet</label>
+    <input type="search" id="recherche-trajets" name="q" maxlength="120"
+           placeholder="Départ, destination, date, catégorie, prix ou places"
+           value="<?= $e((string) $recherche) ?>">
+    <button type="submit">Rechercher</button>
+    <?php if ($recherche !== ''): ?>
+        <a href="/trajets">Effacer</a>
+    <?php endif; ?>
+</form>
+<p>La recherche couvre le départ, la destination, la date, la catégorie, le prix et les places disponibles.</p>
+
+<?php if ($erreurRecherche !== ''): ?>
+    <p class="alert alert-error" role="alert"><?= $e($erreurRecherche) ?></p>
+<?php endif; ?>
+
 <?php if (empty($trajets)): ?>
-    <p>Aucun trajet disponible pour le moment.</p>
+    <p><?= $recherche !== '' ? 'Aucun trajet ne correspond à votre recherche.' : 'Aucun trajet disponible pour le moment.' ?></p>
 <?php else: ?>
     <table>
         <thead>
