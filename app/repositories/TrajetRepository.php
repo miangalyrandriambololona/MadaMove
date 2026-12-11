@@ -9,17 +9,49 @@ class TrajetRepository
         $this->db = $db;
     }
 
-    public function listerTrajets(string $recherche = ''): array
+    public function listerTrajets(
+        array $filtres = [],
+        string $recherche = '',
+        string $tri = 'date_depart',
+        string $ordre = 'asc'
+    ): array
     {
         $conditions = [];
         $parametres = [];
+        $placesDisponibles = 't.nombre_places - COALESCE(reservees.places_reservees, 0)';
+        $filtresTexte = [
+            'depart' => 't.depart',
+            'destination' => 't.destination',
+            'date_depart' => 't.date_depart',
+            'categorie' => 'c.libelle',
+        ];
+        foreach ($filtresTexte as $champ => $expression) {
+            if (($filtres[$champ] ?? '') !== '') {
+                $parametre = ':filtre_' . $champ;
+                $conditions[] = $expression . ' LIKE ' . $parametre;
+                $parametres[$parametre] = '%' . $filtres[$champ] . '%';
+            }
+        }
+
+        $filtresNumeriques = [
+            'prix' => 't.prix',
+            'places_disponibles' => $placesDisponibles,
+        ];
+        foreach ($filtresNumeriques as $champ => $expression) {
+            if (($filtres[$champ] ?? '') !== '') {
+                $parametre = ':filtre_' . $champ;
+                $conditions[] = $expression . ' = CAST(' . $parametre . ' AS INTEGER)';
+                $parametres[$parametre] = (int) $filtres[$champ];
+            }
+        }
+
         $champsRecherche = [
             't.depart',
             't.destination',
             't.date_depart',
             'c.libelle',
             'CAST(t.prix AS TEXT)',
-            'CAST((t.nombre_places - COALESCE(reservees.places_reservees, 0)) AS TEXT)',
+            'CAST((' . $placesDisponibles . ') AS TEXT)',
         ];
 
         $termes = preg_split('/\s+/u', trim($recherche), -1, PREG_SPLIT_NO_EMPTY);
@@ -33,8 +65,18 @@ class TrajetRepository
             $conditions[] = '(' . implode(' OR ', $correspondances) . ')';
         }
 
+        $trisAutorises = [
+            'date_depart' => 't.date_depart',
+            'prix' => 't.prix',
+            'places_disponibles' => $placesDisponibles,
+        ];
+        if (!isset($trisAutorises[$tri])) {
+            $tri = 'date_depart';
+        }
+        $ordre = strtolower($ordre) === 'desc' ? 'DESC' : 'ASC';
+
         $sql = "SELECT t.id, t.depart, t.destination, t.date_depart, t.prix, t.nombre_places,
-                       t.nombre_places - COALESCE(reservees.places_reservees, 0) AS places_disponibles,
+                       $placesDisponibles AS places_disponibles,
                        c.libelle AS categorie
                 FROM trajets t
                 JOIN Categories c ON c.id = t.categorie_id
@@ -48,7 +90,7 @@ class TrajetRepository
         if ($conditions !== []) {
             $sql .= ' WHERE ' . implode(' AND ', $conditions);
         }
-        $sql .= ' ORDER BY t.date_depart ASC, t.id ASC';
+        $sql .= ' ORDER BY ' . $trisAutorises[$tri] . ' ' . $ordre . ', t.date_depart ASC, t.id ASC';
         $stmt = $this->db->prepare($sql);
         $stmt->execute($parametres);
 

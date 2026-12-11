@@ -27,16 +27,79 @@ class TrajetController
             }
         }
 
+        $champsTexte = ['depart', 'destination', 'date_depart', 'categorie'];
+        $champsNumeriques = ['prix', 'places_disponibles'];
+        $filtres = [];
+        $erreursFiltre = [];
+        foreach ($champsTexte as $champ) {
+            $valeur = $_GET[$champ] ?? '';
+            if (!is_string($valeur)) {
+                $erreursFiltre[$champ] = 'Le filtre doit être du texte.';
+                continue;
+            }
+            $valeur = trim($valeur);
+            if (mb_strlen($valeur) > 100) {
+                $erreursFiltre[$champ] = 'Le filtre ne doit pas dépasser 100 caractères.';
+                continue;
+            }
+            $filtres[$champ] = $valeur;
+        }
+        foreach ($champsNumeriques as $champ) {
+            $valeur = $_GET[$champ] ?? '';
+            if (!is_string($valeur)) {
+                $erreursFiltre[$champ] = 'Le filtre doit être un nombre entier.';
+                continue;
+            }
+            $valeur = trim($valeur);
+            if ($valeur === '') {
+                $filtres[$champ] = '';
+                continue;
+            }
+            $nombre = filter_var($valeur, FILTER_VALIDATE_INT, [
+                'options' => ['min_range' => 0],
+            ]);
+            if ($nombre === false) {
+                $erreursFiltre[$champ] = 'Saisissez un entier positif ou nul.';
+                continue;
+            }
+            $filtres[$champ] = (string) $nombre;
+        }
+
+        $tri = $_GET['tri'] ?? 'date_depart';
+        if (!is_string($tri) || !in_array($tri, ['date_depart', 'prix', 'places_disponibles'], true)) {
+            $erreursFiltre['tri'] = 'Choisissez un champ de tri valide.';
+            $tri = 'date_depart';
+        }
+        $ordre = $_GET['ordre'] ?? 'asc';
+        if (!is_string($ordre) || !in_array(strtolower($ordre), ['asc', 'desc'], true)) {
+            $erreursFiltre['ordre'] = 'Choisissez un ordre de tri valide.';
+            $ordre = 'asc';
+        } else {
+            $ordre = strtolower($ordre);
+        }
+
         if ($role === 'utilisateur') {
             $vue = 'clients/listeTrajet';
         } elseif (in_array($role, ['gestionnaire', 'administrateur'], true)) {
             $vue = 'admin/listeTrajet';
         }
 
+        $rechercheActive = $recherche !== ''
+            || count(array_filter($filtres, static function ($valeur): bool {
+                return $valeur !== '';
+            })) > 0;
+
         Flight::render($vue, [
-            'trajets' => $erreurRecherche === '' ? $this->trajetRepo->listerTrajets($recherche) : [],
+            'trajets' => $erreurRecherche === '' && $erreursFiltre === []
+                ? $this->trajetRepo->listerTrajets($filtres, $recherche, $tri, $ordre)
+                : [],
             'recherche' => $recherche,
             'erreurRecherche' => $erreurRecherche,
+            'filtres' => $filtres,
+            'erreursFiltre' => $erreursFiltre,
+            'tri' => $tri,
+            'ordre' => $ordre,
+            'rechercheActive' => $rechercheActive,
         ]);
     }
 
