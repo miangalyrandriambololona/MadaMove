@@ -71,6 +71,7 @@ $e = fn(?string $v): string => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8')
             <div>
                 <button type="submit" id="submit-login-btn">Se connecter</button>
                 <a href="/inscription">Pas encore de compte ? S'inscrire</a>
+                <a href="/mot-de-passe-oublie">Mot de passe oublié ?</a>
             </div>
         </form>
     </main>
