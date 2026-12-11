@@ -9,6 +9,7 @@ require_once __DIR__ . '/controllers/AuthController.php';
 require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/middlewares/RoleMiddleware.php';
+require_once __DIR__ . '/repositories/PasswordResetRepository.php';
 
 $pdo = Flight::get('db');
 
@@ -131,8 +132,9 @@ Flight::route('POST /clients/@id:[0-9]+/delete', function ($id) use ($clientCont
     $clientController->delete($id);
 });
 
-$userRepository = new UserRepository($pdo);
-$authController = new AuthController($userRepository);
+$userRepository    = new UserRepository($pdo);
+$passwordResetRepo = new PasswordResetRepository($pdo);
+$authController    = new AuthController($userRepository, $passwordResetRepo);
 
 Flight::route('GET /inscription', [$authController, 'registerForm']);
 Flight::route('POST /inscription', [$authController, 'register']);

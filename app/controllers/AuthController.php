@@ -5,10 +5,13 @@ declare(strict_types=1);
 class AuthController
 {
     private UserRepository $userRepo;
+    private PasswordResetRepository $resetRepo;
+    
 
-    public function __construct(UserRepository $userRepo)
+public function __construct(UserRepository $userRepo, PasswordResetRepository $resetRepo)
     {
-        $this->userRepo = $userRepo;
+        $this->userRepo  = $userRepo;
+        $this->resetRepo = $resetRepo;
     }
 
     private function demarrerSession(): void
@@ -244,28 +247,34 @@ class AuthController
         ]);
     }
 
-    public function handleForgotPassword(): void
+public function handleForgotPassword(): void
     {
         $request = Flight::request();
-        $email = trim((string) $request->data->email);
+        $email   = trim((string) $request->data->email);
 
         if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             Flight::render('auth/mot_de_passe_oublie', [
                 'message' => null,
-                'error' => 'Veuillez saisir une adresse e-mail valide.',
-                'email' => $email
+                'error'   => 'Veuillez saisir une adresse e-mail valide.',
+                'email'   => $email,
             ]);
             return;
         }
 
-        // TODO (étapes suivantes) :
-        // 1. Vérifier le taux de demandes (limite par adresse/période)
-        // 2. Si l'utilisateur existe, générer le jeton + expiration et envoyer/simuler le lien
+        try {
+            $user = $this->userRepo->findByEmail($email);
+
+            if ($user !== null && !empty($user['id'])) {
+                $token = $this->resetRepo->creerJeton((int) $user['id'], 30);
+            }
+        } catch (Throwable $e) {
+            error_log('Erreur génération jeton mot de passe oublié : ' . $e->getMessage());
+        }
 
         Flight::render('auth/mot_de_passe_oublie', [
             'message' => 'Si un compte est associé à cette adresse, un lien de réinitialisation a été envoyé.',
-            'error' => null,
-            'email' => ''
+            'error'   => null,
+            'email'   => '',
         ]);
     }
 }
