@@ -53,7 +53,7 @@ class OrderRepository
         ];
         foreach ($filtresNumeriques as $champ => $expression) {
             if (($filtres[$champ] ?? '') !== '') {
-                $conditions[] = $expression . ' = :' . $champ;
+                $conditions[] = $expression . ' = CAST(:' . $champ . ' AS INTEGER)';
                 $parametres[':' . $champ] = (int) $filtres[$champ];
             }
         }
