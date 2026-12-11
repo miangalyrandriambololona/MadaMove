@@ -23,13 +23,13 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Organisation du binôme | En cours | … |
+| 1 | Organisation du binôme | Terminé | … |
 | 2 | Environnement installé | Terminé | … |
 | 3 | Premier « Hello » avec Flight | Terminé | … |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
 | 5 | Modèle de données et base SQLite | Terminé | … |
 | 6 | Première entité de bout en bout (clients) | Terminé | … |
-| 7 | Authentification et rôles |En cours | … |
+| 7 | Authentification et rôles |Terminé | … |
 | 8 | Maquettes et retours visuels | À faire | … |
 | 9 | Jalon de fin de séance | À faire | … |
 
@@ -128,13 +128,13 @@ AuthController affiche hello dans le navigateur
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [x] | 09/12/2026 | 4230 |
-| Pagination | [x] |09/12/2026 | 4230 |
-| Détail | [x] | 09/12/2026|4230  |
-| Page 404 pour un identifiant inexistant | [x] |09/12/2026| 4230 |
-| Formulaire de création avec validation côté serveur | [x] | 09/12/2026 |4230  |
-| Modification | [x] | 09/12/2026| 4230 |
-| Suppression avec confirmation | [x] | 09/12/2026| 4230|
+| Liste | [x] | 09/12/2026 | ETU 1 |
+| Pagination | [x] |09/12/2026 | ETU 1 |
+| Détail | [x] | 09/12/2026|ETU 1  |
+| Page 404 pour un identifiant inexistant | [x] |09/12/2026| ETU 1 |
+| Formulaire de création avec validation côté serveur | [x] | 09/12/2026 |ETU 1  |
+| Modification | [x] | 09/12/2026| ETU 1 |
+| Suppression avec confirmation | [x] | 09/12/2026| ETU 1|
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -146,11 +146,11 @@ AuthController affiche hello dans le navigateur
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ x] | 09/12/2026 | 4230 |
-| Connexion avec mot de passe haché | [x] | 09/12/2026 | 4230 |
-| Déconnexion | [x] | 09/12/2026 | 4230 |
-| Protection des pages selon le rôle | [x] | 09/12/2026 | 4230 |
-| Contrôle des droits sur chaque route | [x] | 09/12/2026 | 4230 |
+| Inscription | [ x] | 09/12/2026 | ETU 1 |
+| Connexion avec mot de passe haché | [x] | 09/12/2026 | ETU 1 |
+| Déconnexion | [x] | 09/12/2026 | ETU 1 |
+| Protection des pages selon le rôle | [x] | 09/12/2026 | ETU 1 |
+| Contrôle des droits sur chaque route | [x] | 09/12/2026 | ETU 1 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 
