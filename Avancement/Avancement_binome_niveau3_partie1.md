@@ -54,7 +54,7 @@
 | Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 2 |
 | Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 2 |
 | Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 2 |
-| Message identique que le compte existe ou non | [ ] | … | … |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 2 |
 | Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
 
 **Choix à justifier :**
