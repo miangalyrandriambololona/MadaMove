@@ -144,3 +144,6 @@ Flight::route('POST /deconnexion', [$authController, 'logout']);
 
 Flight::route('GET /mot-de-passe-oublie', [$authController, 'showForgotPassword']);
 Flight::route('POST /mot-de-passe-oublie', [$authController, 'handleForgotPassword']);
+
+Flight::route('GET /reinitialiser-mot-de-passe', [$authController, 'showResetPassword']);
+Flight::route('POST /reinitialiser-mot-de-passe', [$authController, 'handleResetPassword']);

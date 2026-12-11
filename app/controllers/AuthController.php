@@ -297,4 +297,20 @@ public function handleForgotPassword(): void
         error_log('Lien de réinitialisation simulé (' . $email . ') : ' . $lien);
     }
 }
+public function showResetPassword(): void
+    {
+        $this->demarrerSession();
+
+        $token = trim((string)(Flight::request()->query->token ?? ''));
+        $reset = $this->resetRepo->trouverJetonValide($token);
+
+        $errors = $_SESSION['reset_errors'] ?? [];
+        unset($_SESSION['reset_errors']);
+
+        Flight::render('auth/reinitialiser_mot_de_passe', [
+            'token'      => $token,
+            'tokenError' => $reset === null ? 'Ce lien de réinitialisation est invalide ou a expiré.' : null,
+            'errors'     => $errors,
+        ]);
+    }
 }
