@@ -67,10 +67,12 @@ class TrajetController
 
         $tri = $_GET['tri'] ?? 'date_depart';
         if (!is_string($tri) || !in_array($tri, ['date_depart', 'prix', 'places_disponibles'], true)) {
+            $erreursFiltre['tri'] = 'Choisissez un champ de tri valide.';
             $tri = 'date_depart';
         }
         $ordre = $_GET['ordre'] ?? 'asc';
         if (!is_string($ordre) || !in_array(strtolower($ordre), ['asc', 'desc'], true)) {
+            $erreursFiltre['ordre'] = 'Choisissez un ordre de tri valide.';
             $ordre = 'asc';
         } else {
             $ordre = strtolower($ordre);

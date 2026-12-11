@@ -16,7 +16,11 @@ require_once __DIR__ . '/../partials/header.php';
 <?php endif; ?>
 
 <?php if (empty($trajets)): ?>
-    <p><?= $rechercheActive ? 'Aucun trajet ne correspond à vos filtres.' : 'Aucun trajet disponible pour le moment.' ?></p>
+    <?php if ($erreurRecherche === '' && $erreursFiltre === [] && $rechercheActive): ?>
+        <p class="alert alert-error" role="alert">Aucun trajet ne correspond aux critères saisis. Modifiez les filtres ou réinitialisez la recherche.</p>
+    <?php elseif ($erreurRecherche === '' && $erreursFiltre === []): ?>
+        <p>Aucun trajet disponible pour le moment.</p>
+    <?php endif; ?>
 <?php else: ?>
     <table>
         <thead>
