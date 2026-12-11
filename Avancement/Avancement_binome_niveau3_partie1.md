@@ -55,7 +55,7 @@
 | Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 2 |
 | Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 2 |
 | Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 2 |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 2 |
 
 **Choix à justifier :**
 

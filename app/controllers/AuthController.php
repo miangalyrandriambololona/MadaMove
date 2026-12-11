@@ -264,10 +264,13 @@ public function handleForgotPassword(): void
         try {
             $user = $this->userRepo->findByEmail($email);
 
-            if ($user !== null && !empty($user['id'])) {
-                $token = $this->resetRepo->creerJeton((int) $user['id'], 30);
-                $lien  = 'http://127.0.0.1:8000/reinitialiser-mot-de-passe?token=' . urlencode($token);
-                $this->envoyerLienSimulation($email, $lien);
+if ($user !== null && !empty($user['id'])) {
+                $userId = (int) $user['id'];
+                if ($this->resetRepo->compterDemandesRecentes($userId, 15) < 3) {
+                    $token = $this->resetRepo->creerJeton($userId, 30);
+                    $lien  = 'http://127.0.0.1:8000/reinitialiser-mot-de-passe?token=' . urlencode($token);
+                    $this->envoyerLienSimulation($email, $lien);
+                }
             }
         } catch (Throwable $e) {
             error_log('Erreur génération jeton mot de passe oublié : ' . $e->getMessage());

@@ -76,4 +76,19 @@ public function trouverJetonValide(string $tokenBrut): ?array
             ':id'         => $id,
         ]);
     }
+public function compterDemandesRecentes(int $userId, int $minutes = 15): int
+    {
+        $limite = (new DateTimeImmutable('now'))
+            ->modify('-' . $minutes . ' minutes')
+            ->format('Y-m-d H:i:s');
+
+        $sql  = 'SELECT COUNT(*) FROM password_resets WHERE user_id = :user_id AND created_at >= :limite';
+        $stmt = $this->pdo->prepare($sql);
+        $stmt->execute([
+            ':user_id' => $userId,
+            ':limite'  => $limite,
+        ]);
+
+        return (int)$stmt->fetchColumn();
+    }
 }
