@@ -38,7 +38,7 @@
 |---|---|---|---|
 | 1 | Produits et catégories | fait | 10/12/2026 |
 | 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
+| 3 | Tri, recherche et filtres | fait | 11/12/2026 |
 | 4 | Formulaires complets | À faire | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
