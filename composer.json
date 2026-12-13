@@ -1,10 +1,10 @@
 {
-  "require": {
-    "flightphp/core": "^3.0"
-  },
-  "autoload": {
-    "classmap": [
-      "app/"
-    ]
-  }
+    "name": "admin/mada-move",
+    "authors": [
+        {
+            "name": "KoAlaa69",
+            "email": "josephtendry@gmail.com"
+        }
+    ],
+    "require": {}
 }
