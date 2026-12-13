@@ -28,9 +28,18 @@ $userRole   = (string)($_SESSION['user_role'] ?? 'visiteur');
 
             <nav class="main-nav" aria-label="Navigation principale">
                 <a href="/">Accueil</a>
+                <a href="/trajets">Trajets</a>
 
                 <?php if (class_exists('RoleMiddleware') && RoleMiddleware::aRole(['utilisateur', 'gestionnaire', 'administrateur'])): ?>
                     <a href="/clients">Clients</a>
+                <?php endif; ?>
+
+                <?php if (class_exists('RoleMiddleware') && RoleMiddleware::aRole(['utilisateur'])): ?>
+                    <a href="/ma-commande">Ma commande</a>
+                <?php endif; ?>
+
+                <?php if (class_exists('RoleMiddleware') && RoleMiddleware::aRole(['administrateur'])): ?>
+                    <a href="/admin/reservations">Réservations à valider</a>
                 <?php endif; ?>
 
                 <?php if (class_exists('RoleMiddleware') && RoleMiddleware::aRole(['gestionnaire', 'administrateur'])): ?>

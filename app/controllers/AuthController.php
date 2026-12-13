@@ -5,10 +5,13 @@ declare(strict_types=1);
 class AuthController
 {
     private UserRepository $userRepo;
+    private PasswordResetRepository $resetRepo;
+    
 
-    public function __construct(UserRepository $userRepo)
+public function __construct(UserRepository $userRepo, PasswordResetRepository $resetRepo)
     {
-        $this->userRepo = $userRepo;
+        $this->userRepo  = $userRepo;
+        $this->resetRepo = $resetRepo;
     }
 
     private function demarrerSession(): void
@@ -234,5 +237,142 @@ class AuthController
         $_SESSION['flash_success'] = 'Vous êtes maintenant déconnecté.';
 
         Flight::redirect('/connexion');
+    }
+    public function showForgotPassword(): void
+    {
+        Flight::render('auth/mot_de_passe_oublie', [
+            'message' => null,
+            'error' => null,
+            'email' => ''
+        ]);
+    }
+
+public function handleForgotPassword(): void
+    {
+        $request = Flight::request();
+        $email   = trim((string) $request->data->email);
+
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            Flight::render('auth/mot_de_passe_oublie', [
+                'message' => null,
+                'error'   => 'Veuillez saisir une adresse e-mail valide.',
+                'email'   => $email,
+            ]);
+            return;
+        }
+
+        try {
+            $user = $this->userRepo->findByEmail($email);
+
+if ($user !== null && !empty($user['id'])) {
+                $userId = (int) $user['id'];
+                if ($this->resetRepo->compterDemandesRecentes($userId, 15) < 3) {
+                    $token = $this->resetRepo->creerJeton($userId, 30);
+                    $lien  = 'http://127.0.0.1:8000/reinitialiser-mot-de-passe?token=' . urlencode($token);
+                    $this->envoyerLienSimulation($email, $lien);
+                }
+            }
+        } catch (Throwable $e) {
+            error_log('Erreur génération jeton mot de passe oublié : ' . $e->getMessage());
+        }
+
+        Flight::render('auth/mot_de_passe_oublie', [
+            'message' => 'Si un compte est associé à cette adresse, un lien de réinitialisation a été envoyé.',
+            'error'   => null,
+            'email'   => '',
+        ]);
+    }
+    private function envoyerLienSimulation(string $email, string $lien): void
+{
+    $dossier = dirname(__DIR__, 2) . '/storage/logs';
+    if (!is_dir($dossier)) {
+        @mkdir($dossier, 0775, true);
+    }
+
+    $ligne = sprintf(
+        "[%s] E-mail : %s | Lien : %s\n",
+        date('Y-m-d H:i:s'),
+        $email,
+        $lien
+    );
+
+    if (@file_put_contents($dossier . '/reset_links.log', $ligne, FILE_APPEND) === false) {
+        error_log('Lien de réinitialisation simulé (' . $email . ') : ' . $lien);
+    }
+}
+public function showResetPassword(): void
+    {
+        $this->demarrerSession();
+
+        $token = trim((string)(Flight::request()->query->token ?? ''));
+        $reset = $this->resetRepo->trouverJetonValide($token);
+
+        $errors = $_SESSION['reset_errors'] ?? [];
+        unset($_SESSION['reset_errors']);
+
+        Flight::render('auth/reinitialiser_mot_de_passe', [
+            'token'      => $token,
+            'tokenError' => $reset === null ? 'Ce lien de réinitialisation est invalide ou a expiré.' : null,
+            'errors'     => $errors,
+        ]);
+    }
+
+    public function handleResetPassword(): void
+    {
+        $this->demarrerSession();
+
+        $raw          = Flight::request()->data->getData();
+        $token        = trim((string)($raw['token'] ?? ''));
+        $motDePasse   = (string)($raw['mot_de_passe'] ?? '');
+        $confirmation = (string)($raw['mot_de_passe_confirmation'] ?? '');
+
+        $reset = $this->resetRepo->trouverJetonValide($token);
+        if ($reset === null) {
+            Flight::render('auth/reinitialiser_mot_de_passe', [
+                'token'      => '',
+                'tokenError' => 'Ce lien de réinitialisation est invalide ou a expiré.',
+                'errors'     => [],
+            ]);
+            return;
+        }
+
+        $errors = [];
+
+        if ($motDePasse === '') {
+            $errors['mot_de_passe'] = 'Le mot de passe est obligatoire.';
+        } elseif (mb_strlen($motDePasse) < 6) {
+            $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 6 caractères.';
+        }
+
+        if ($confirmation === '' || $motDePasse !== $confirmation) {
+            $errors['mot_de_passe_confirmation'] = 'La confirmation du mot de passe ne correspond pas.';
+        }
+
+        if (!empty($errors)) {
+            Flight::render('auth/reinitialiser_mot_de_passe', [
+                'token'      => $token,
+                'tokenError' => null,
+                'errors'     => $errors,
+            ]);
+            return;
+        }
+
+        try {
+            $userId = (int)($reset['user_id'] ?? 0);
+            $this->userRepo->updatePassword($userId, $motDePasse);
+            $this->resetRepo->marquerUtilise((int)$reset['id']);
+
+            $_SESSION['flash_success'] = 'Votre mot de passe a bien été réinitialisé. Vous pouvez maintenant vous connecter.';
+            Flight::redirect('/connexion');
+        } catch (Throwable $e) {
+            error_log('Erreur réinitialisation mot de passe : ' . $e->getMessage());
+            Flight::render('auth/reinitialiser_mot_de_passe', [
+                'token'      => $token,
+                'tokenError' => null,
+                'errors'     => [
+                    'general' => 'Une erreur est survenue lors de la réinitialisation.',
+                ],
+            ]);
+        }
     }
 }
