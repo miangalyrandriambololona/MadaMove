@@ -8,6 +8,7 @@ DROP TABLE IF EXISTS trajets;
 DROP TABLE IF EXISTS Categories;
 DROP TABLE IF EXISTS statuts;
 DROP TABLE IF EXISTS utilisateurs;
+DROP TABLE IF EXISTS AuditLog;
 
 CREATE TABLE utilisateurs (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -18,6 +19,7 @@ CREATE TABLE utilisateurs (
                       CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
     email_verified_at DATETIME DEFAULT NULL,
     email_verification_token TEXT DEFAULT NULL
+    
 );
 
 CREATE UNIQUE INDEX idx_utilisateurs_email_verification_token
@@ -80,3 +82,19 @@ CREATE TABLE IF NOT EXISTS password_resets (
 
 CREATE INDEX IF NOT EXISTS idx_password_resets_token_hash ON password_resets(token_hash);
 CREATE INDEX IF NOT EXISTS idx_password_resets_user_id ON password_resets(user_id);
+
+CREATE TABLE IF NOT EXISTS AuditLog (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER DEFAULT NULL,
+    action     TEXT NOT NULL,
+    cible_type TEXT DEFAULT NULL,
+    cible_id   INTEGER DEFAULT NULL,
+    details    TEXT DEFAULT NULL,
+    ip         TEXT DEFAULT NULL,
+    created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES utilisateurs(id) ON DELETE SET NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_auditlog_action ON AuditLog(action);
+CREATE INDEX IF NOT EXISTS idx_auditlog_user_id ON AuditLog(user_id);
+CREATE INDEX IF NOT EXISTS idx_auditlog_created_at ON AuditLog(created_at);

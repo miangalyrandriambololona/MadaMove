@@ -98,4 +98,18 @@ public function updatePassword(int $userId, string $plainPassword): bool
             ':id'  => $userId,
         ]);
     }
+
+    public function deleteUnverifiedUser(int $userId, string $token): void
+    {
+        $stmt = $this->db->prepare(
+            'DELETE FROM utilisateurs
+             WHERE id = :id
+               AND email_verified_at IS NULL
+               AND email_verification_token = :token'
+        );
+        $stmt->execute([
+            ':id'    => $userId,
+            ':token' => hash('sha256', $token),
+        ]);
+    }
 }

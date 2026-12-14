@@ -94,6 +94,7 @@ public function __construct(UserRepository $userRepo, PasswordResetRepository $r
             return;
         }
 
+        $userId = null;
         try {
             $token = bin2hex(random_bytes(32));
             $userId = $this->userRepo->createUser([
@@ -101,24 +102,32 @@ public function __construct(UserRepository $userRepo, PasswordResetRepository $r
                 'email'        => $email,
                 'mot_de_passe' => $motDePasse,
             ], $token);
-            $lien = 'http://127.0.0.1:8000/verifier-email?token=' . urlencode($token);
-            $this->envoyerLienSimulation($email, $lien);
-
-            $_SESSION['flash_success'] = 'Compte créé. Vérifiez votre adresse e-mail avant de vous connecter. '
-                . 'Pour cette version de démonstration, le lien est enregistré dans storage/logs/reset_links.log.';
-
-            Flight::redirect('/connexion');
+            $baseUrl = rtrim((string)(getenv('MADAMOVE_BASE_URL') ?: 'http://127.0.0.1:8000'), '/');
+            $lien = $baseUrl . '/verifier-email?token=' . urlencode($token);
+            $this->envoyerEmailVerification($email, $lien);
         } catch (Throwable $e) {
             error_log('Erreur inscription utilisateur : ' . $e->getMessage());
+            if ($userId !== null) {
+                try {
+                    $this->userRepo->deleteUnverifiedUser((int)$userId, $token);
+                } catch (Throwable $cleanupError) {
+                    error_log('Erreur nettoyage compte non vérifié : ' . $cleanupError->getMessage());
+                }
+            }
             $_SESSION['register_errors'] = [
-                'general' => 'Une erreur est survenue lors de l\'inscription.',
+                'general' => 'Le compte n\'a pas pu être créé ou le lien de vérification n\'a pas pu être envoyé. '
+                    . 'Veuillez réessayer.',
             ];
             $_SESSION['register_old'] = [
                 'nom'   => $nom,
                 'email' => $email,
             ];
             Flight::redirect('/inscription');
+            return;
         }
+
+        $_SESSION['flash_success'] = 'Compte créé. Un lien de vérification a été envoyé à votre adresse e-mail.';
+        Flight::redirect('/connexion');
     }
 
     public function loginForm(): void
@@ -311,6 +320,35 @@ if ($user !== null && !empty($user['id'])) {
         error_log('Lien de réinitialisation simulé (' . $email . ') : ' . $lien);
     }
 }
+    private function envoyerEmailVerification(string $email, string $lien): void
+    {
+        $expediteur = (string)(getenv('MADAMOVE_EMAIL_FROM') ?: 'no-reply@localhost');
+        if (!filter_var($expediteur, FILTER_VALIDATE_EMAIL)) {
+            throw new RuntimeException('MADAMOVE_EMAIL_FROM doit contenir une adresse e-mail valide.');
+        }
+
+        $baseUrl = (string)(getenv('MADAMOVE_BASE_URL') ?: 'http://127.0.0.1:8000');
+        if (filter_var($baseUrl, FILTER_VALIDATE_URL) === false
+            || !in_array(parse_url($baseUrl, PHP_URL_SCHEME), ['http', 'https'], true)) {
+            throw new RuntimeException('MADAMOVE_BASE_URL doit être une URL HTTP ou HTTPS valide.');
+        }
+
+        $sujet = mb_encode_mimeheader('Vérifiez votre adresse e-mail - MadaMove', 'UTF-8');
+        $message = "Bonjour,\n\n"
+            . "Pour activer votre compte MadaMove, ouvrez ce lien :\n"
+            . $lien
+            . "\n\nSi vous n'êtes pas à l'origine de cette inscription, ignorez ce message.";
+        $entetes = implode("\r\n", [
+            'From: MadaMove <' . $expediteur . '>',
+            'MIME-Version: 1.0',
+            'Content-Type: text/plain; charset=UTF-8',
+            'Content-Transfer-Encoding: 8bit',
+        ]);
+
+        if (!mail($email, $sujet, $message, $entetes)) {
+            throw new RuntimeException('Le serveur de messagerie a refusé le lien de vérification.');
+        }
+    }
 public function showResetPassword(): void
     {
         $this->demarrerSession();
