@@ -91,7 +91,7 @@
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 14/12/2026 | ETU 2|
-| Connexions échouées enregistrées | [ ] | … | … |
+| Connexions échouées enregistrées | [x] | 14/12/2026 | ETU 2|
 | Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
 | Changements de rôle enregistrés | [ ] | … | … |
 | Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |

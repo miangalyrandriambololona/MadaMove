@@ -10,6 +10,7 @@ require_once __DIR__ . '/services/Validator.php';
 require_once __DIR__ . '/repositories/UserRepository.php';
 require_once __DIR__ . '/middlewares/RoleMiddleware.php';
 require_once __DIR__ . '/repositories/PasswordResetRepository.php';
+require_once __DIR__ . '/repositories/AuditLogRepository.php';
 
 $pdo = Flight::get('db');
 
@@ -134,7 +135,8 @@ Flight::route('POST /clients/@id:[0-9]+/delete', function ($id) use ($clientCont
 
 $userRepository    = new UserRepository($pdo);
 $passwordResetRepo = new PasswordResetRepository($pdo);
-$authController    = new AuthController($userRepository, $passwordResetRepo);
+$auditLogRepo      = new AuditLogRepository($pdo);
+$authController    = new AuthController($userRepository, $passwordResetRepo, $auditLogRepo);
 
 Flight::route('GET /inscription', [$authController, 'registerForm']);
 Flight::route('POST /inscription', [$authController, 'register']);

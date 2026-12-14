@@ -6,12 +6,13 @@ class AuthController
 {
     private UserRepository $userRepo;
     private PasswordResetRepository $resetRepo;
-    
+    private AuditLogRepository $auditRepo;
 
-public function __construct(UserRepository $userRepo, PasswordResetRepository $resetRepo)
+    public function __construct(UserRepository $userRepo, PasswordResetRepository $resetRepo, AuditLogRepository $auditRepo)
     {
         $this->userRepo  = $userRepo;
         $this->resetRepo = $resetRepo;
+        $this->auditRepo = $auditRepo;
     }
 
     private function demarrerSession(): void
@@ -187,6 +188,11 @@ public function __construct(UserRepository $userRepo, PasswordResetRepository $r
             $hash = (string)($user['mot_de_passe_hash'] ?? '');
 
             if ($user === null || $hash === '' || !password_verify($motDePasse, $hash)) {
+                if ($user === null) {
+                    $this->auditRepo->enregistrer(null, 'connexion_echouee', null, null, 'email=' . $email);
+                } else {
+                    $this->auditRepo->enregistrer((int)$user['id'], 'connexion_echouee', 'utilisateurs', (int)$user['id'], 'email=' . $email);
+                }
                 $_SESSION['login_errors'] = [
                     'general' => 'Adresse e-mail ou mot de passe incorrect.',
                 ];
@@ -198,6 +204,7 @@ public function __construct(UserRepository $userRepo, PasswordResetRepository $r
             }
 
             if (empty($user['email_verified_at']) && !empty($user['email_verification_token'])) {
+                $this->auditRepo->enregistrer((int)$user['id'], 'connexion_refusee_non_verifiee', 'utilisateurs', (int)$user['id'], 'email=' . $email);
                 $_SESSION['login_errors'] = [
                     'general' => 'Veuillez vérifier votre adresse e-mail avant de vous connecter. '
                         . 'Le lien de démonstration se trouve dans storage/logs/reset_links.log.',
