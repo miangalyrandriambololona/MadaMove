@@ -15,8 +15,14 @@ CREATE TABLE utilisateurs (
     email             TEXT NOT NULL UNIQUE,
     mot_de_passe_hash TEXT NOT NULL,
     role              TEXT NOT NULL DEFAULT 'utilisateur'
-                      CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur'))
+                      CHECK (role IN ('utilisateur', 'gestionnaire', 'administrateur')),
+    email_verified_at DATETIME DEFAULT NULL,
+    email_verification_token TEXT DEFAULT NULL
 );
+
+CREATE UNIQUE INDEX idx_utilisateurs_email_verification_token
+    ON utilisateurs (email_verification_token)
+    WHERE email_verification_token IS NOT NULL;
 
 CREATE TABLE Categories (
     id      INTEGER PRIMARY KEY AUTOINCREMENT,

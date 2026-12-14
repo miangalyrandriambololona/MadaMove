@@ -95,20 +95,19 @@ public function __construct(UserRepository $userRepo, PasswordResetRepository $r
         }
 
         try {
+            $token = bin2hex(random_bytes(32));
             $userId = $this->userRepo->createUser([
                 'nom'          => $nom,
                 'email'        => $email,
                 'mot_de_passe' => $motDePasse,
-            ]);
+            ], $token);
+            $lien = 'http://127.0.0.1:8000/verifier-email?token=' . urlencode($token);
+            $this->envoyerLienSimulation($email, $lien);
 
-            session_regenerate_id(true);
-            $_SESSION['user_id']       = $userId;
-            $_SESSION['user_nom']      = $nom;
-            $_SESSION['user_email']    = mb_strtolower($email);
-            $_SESSION['user_role']     = 'utilisateur';
-            $_SESSION['flash_success'] = 'Votre compte a bien été créé. Bienvenue sur MadaMove !';
+            $_SESSION['flash_success'] = 'Compte créé. Vérifiez votre adresse e-mail avant de vous connecter. '
+                . 'Pour cette version de démonstration, le lien est enregistré dans storage/logs/reset_links.log.';
 
-            Flight::redirect('/');
+            Flight::redirect('/connexion');
         } catch (Throwable $e) {
             error_log('Erreur inscription utilisateur : ' . $e->getMessage());
             $_SESSION['register_errors'] = [
@@ -181,6 +180,18 @@ public function __construct(UserRepository $userRepo, PasswordResetRepository $r
             if ($user === null || $hash === '' || !password_verify($motDePasse, $hash)) {
                 $_SESSION['login_errors'] = [
                     'general' => 'Adresse e-mail ou mot de passe incorrect.',
+                ];
+                $_SESSION['login_old'] = [
+                    'email' => $email,
+                ];
+                Flight::redirect('/connexion');
+                return;
+            }
+
+            if (empty($user['email_verified_at']) && !empty($user['email_verification_token'])) {
+                $_SESSION['login_errors'] = [
+                    'general' => 'Veuillez vérifier votre adresse e-mail avant de vous connecter. '
+                        . 'Le lien de démonstration se trouve dans storage/logs/reset_links.log.',
                 ];
                 $_SESSION['login_old'] = [
                     'email' => $email,
@@ -374,5 +385,28 @@ public function showResetPassword(): void
                 ],
             ]);
         }
+    }
+    public function verifyEmail(): void
+    {
+        $this->demarrerSession();
+        $token = trim((string)(Flight::request()->query->token ?? ''));
+
+        if ($token === '') {
+            $_SESSION['flash_error'] = 'Lien de vérification invalide.';
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        $user = $this->userRepo->findByVerificationToken($token);
+
+        if ($user === null) {
+            $_SESSION['flash_error'] = 'Lien de vérification invalide ou déjà utilisé.';
+            Flight::redirect('/connexion');
+            return;
+        }
+
+        $this->userRepo->markEmailAsVerified((int)$user['id']);
+        $_SESSION['flash_success'] = 'Votre adresse e-mail est maintenant vérifiée. Vous pouvez vous connecter.';
+        Flight::redirect('/connexion');
     }
 }

@@ -149,3 +149,5 @@ Flight::route('GET /reinitialiser-mot-de-passe', [$authController, 'showResetPas
 Flight::route('POST /reinitialiser-mot-de-passe', [$authController, 'handleResetPassword']);
 
 Flight::route('POST /reinitialiser-mot-de-passe', [$authController, 'handleResetPassword']);
+
+Flight::route('GET /verifier-email', [$authController, 'verifyEmail']);

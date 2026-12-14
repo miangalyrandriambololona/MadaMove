@@ -2,11 +2,13 @@
 
 PRAGMA foreign_keys = ON;
 
-INSERT INTO utilisateurs (id, nom, email, mot_de_passe_hash, role) VALUES
-(1, 'Hery Andriamanana', 'admin@madamove.mg',        '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'administrateur'),
-(2, 'Soa Razafindrabe',  'gestionnaire@madamove.mg', '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'gestionnaire'),
-(3, 'Jean Rakotoarisoa', 'jean@exemple.mg',          '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'utilisateur'),
-(4, 'Vololona Rasoa',    'vololona@exemple.mg',      '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'utilisateur');
+INSERT INTO utilisateurs (
+    id, nom, email, mot_de_passe_hash, role, email_verified_at
+) VALUES
+(1, 'Hery Andriamanana', 'admin@madamove.mg',        '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'administrateur', datetime('now')),
+(2, 'Soa Razafindrabe',  'gestionnaire@madamove.mg', '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'gestionnaire',   datetime('now')),
+(3, 'Jean Rakotoarisoa', 'jean@exemple.mg',          '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'utilisateur',    datetime('now')),
+(4, 'Vololona Rasoa',    'vololona@exemple.mg',      '$2y$10$80rRjA4q20yhoJ9xSmas/uTwi/RiV7O.YXEFfC9yFNWQzojdxUfsy', 'utilisateur',    datetime('now'));
 
 INSERT INTO Categories (id, libelle) VALUES
 (1, 'VIP'),
