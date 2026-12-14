@@ -2,12 +2,14 @@
 
 class ClientController
 {
-    private $clientRepo;
+private $clientRepo;
+private $auditRepo;
 
-    public function __construct($clientRepo)
-    {
-        $this->clientRepo = $clientRepo;
-    }
+public function __construct($clientRepo, $auditRepo = null)
+{
+    $this->clientRepo = $clientRepo;
+    $this->auditRepo  = $auditRepo;
+}
 
         public function index()
     {
@@ -329,40 +331,53 @@ private function checkCanCreateClient(): void
         ]);
     }
 
-    public function delete($id): void
-    {
-        $this->checkCanCreateClient();
+public function delete($id): void
+{
+    $this->checkCanCreateClient();
 
-        $idNum = (int)$id;
-        if ($idNum <= 0) {
-            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
-            return;
-        }
+    $idNum = (int)$id;
+    if ($idNum <= 0) {
+        $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
+        return;
+    }
 
-        $client = $this->clientRepo->trouverParId($idNum);
-        if ($client === null) {
-            $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
-            return;
-        }
+    $client = $this->clientRepo->trouverParId($idNum);
+    if ($client === null) {
+        $this->afficherIntrouvable("Ce client n'existe pas ou n'existe plus.");
+        return;
+    }
 
-        try {
-            if ($this->clientRepo->aDesReservations($idNum)) {
-                $_SESSION['form_errors'] = [
-                    'general' => 'Suppression impossible : ce client possède déjà des réservations.'
-                ];
-                Flight::redirect('/clients/' . $idNum . '/delete');
-                return;
-            }
-
-            $this->clientRepo->delete($idNum);
-            $_SESSION['flash_success'] = 'Le client a bien été supprimé.';
-            Flight::redirect('/clients');
-        } catch (Throwable $e) {
-            error_log('Erreur suppression client : ' . $e->getMessage());
+    try {
+        if ($this->clientRepo->aDesReservations($idNum)) {
             $_SESSION['form_errors'] = [
-                'general' => 'Une erreur est survenue lors de la suppression.'
+                'general' => 'Suppression impossible : ce client possède déjà des réservations.'
             ];
             Flight::redirect('/clients/' . $idNum . '/delete');
+            return;
         }
+
+        $email = $client['email'] ?? '';
+        $this->clientRepo->delete($idNum);
+
+        if ($this->auditRepo !== null) {
+            $acteur = isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+            $this->auditRepo->enregistrer(
+                $acteur,
+                'suppression_definitive',
+                'utilisateurs',
+                $idNum,
+                'email=' . $email
+            );
+        }
+
+        $_SESSION['flash_success'] = 'Le client a bien été supprimé.';
+        Flight::redirect('/clients');
+    } catch (Throwable $e) {
+        error_log('Erreur suppression client : ' . $e->getMessage());
+        $_SESSION['form_errors'] = [
+            'general' => 'Une erreur est survenue lors de la suppression.'
+        ];
+        Flight::redirect('/clients/' . $idNum . '/delete');
     }
+}
 }

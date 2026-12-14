@@ -92,7 +92,7 @@
 |---|---|---|---|
 | Table `AuditLog` ajoutée au schéma | [x] | 14/12/2026 | ETU 2|
 | Connexions échouées enregistrées | [x] | 14/12/2026 | ETU 2|
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
+| Suppressions (logiques et définitives) enregistrées | [x] | 14/12/2026 | ETU 2|
 | Changements de rôle enregistrés | [ ] | … | … |
 | Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
 | Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |

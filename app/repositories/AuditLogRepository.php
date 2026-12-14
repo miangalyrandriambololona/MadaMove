@@ -34,4 +34,19 @@ class AuditLogRepository
             error_log('Erreur journal : ' . $e->getMessage());
         }
     }
+    public function getSuppressions(int $limit = 50, int $offset = 0): array
+{
+    $stmt = $this->db->prepare(
+        "SELECT id, user_id, action, cible_type, cible_id, details, ip, created_at
+         FROM AuditLog
+         WHERE action IN ('suppression_logique', 'suppression_definitive')
+         ORDER BY id DESC
+         LIMIT :limit OFFSET :offset"
+    );
+    $stmt->bindValue(':limit', max(1, min(200, $limit)), PDO::PARAM_INT);
+    $stmt->bindValue(':offset', max(0, $offset), PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
 }

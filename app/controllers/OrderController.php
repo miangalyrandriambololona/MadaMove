@@ -2,12 +2,14 @@
 
 class OrderController
 {
-    private $orderRepo;
+private $orderRepo;
+private $auditRepo;
 
-    public function __construct($orderRepo)
-    {
-        $this->orderRepo = $orderRepo;
-    }
+public function __construct($orderRepo, $auditRepo = null)
+{
+    $this->orderRepo = $orderRepo;
+    $this->auditRepo = $auditRepo;
+}
 
     public function afficherMaCommande(): void
     {
@@ -72,20 +74,32 @@ class OrderController
         Flight::redirect('/ma-commande');
     }
 
-    public function supprimerLigne(int $lineId): void
-    {
-        try {
-            $this->orderRepo->supprimerLigne((int) $_SESSION['user_id'], $lineId);
-            $_SESSION['flash_success'] = 'La réservation a été retirée de votre commande.';
-        } catch (DomainException $e) {
-            $_SESSION['flash_error'] = $e->getMessage();
-        } catch (Throwable $e) {
-            error_log('Erreur suppression ligne de commande : ' . $e->getMessage());
-            $_SESSION['flash_error'] = 'Impossible de retirer cette réservation pour le moment.';
+public function supprimerLigne(int $lineId): void
+{
+    try {
+        $userId = (int)$_SESSION['user_id'];
+        $this->orderRepo->supprimerLigne($userId, $lineId);
+
+        if ($this->auditRepo !== null) {
+            $this->auditRepo->enregistrer(
+                $userId,
+                'suppression_definitive',
+                'orderLine',
+                $lineId,
+                'ligne retiree'
+            );
         }
 
-        Flight::redirect('/ma-commande');
+        $_SESSION['flash_success'] = 'La réservation a été retirée de votre commande.';
+    } catch (DomainException $e) {
+        $_SESSION['flash_error'] = $e->getMessage();
+    } catch (Throwable $e) {
+        error_log('Erreur suppression ligne : ' . $e->getMessage());
+        $_SESSION['flash_error'] = 'Impossible de retirer cette réservation pour le moment.';
     }
+
+    Flight::redirect('/ma-commande');
+}
 
     public function listerAValider(): void
     {

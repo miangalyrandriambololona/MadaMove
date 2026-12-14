@@ -106,11 +106,19 @@ class AuthController
             $baseUrl = rtrim((string)(getenv('MADAMOVE_BASE_URL') ?: 'http://127.0.0.1:8000'), '/');
             $lien = $baseUrl . '/verifier-email?token=' . urlencode($token);
             $this->envoyerEmailVerification($email, $lien);
-        } catch (Throwable $e) {
+                } catch (Throwable $e) {
             error_log('Erreur inscription utilisateur : ' . $e->getMessage());
             if ($userId !== null) {
                 try {
                     $this->userRepo->deleteUnverifiedUser((int)$userId, $token);
+
+                    $this->auditRepo->enregistrer(
+                        null,
+                        'suppression_definitive',
+                        'utilisateurs',
+                        (int)$userId,
+                        'nettoyage inscription echouee email=' . $email
+                    );
                 } catch (Throwable $cleanupError) {
                     error_log('Erreur nettoyage compte non vérifié : ' . $cleanupError->getMessage());
                 }

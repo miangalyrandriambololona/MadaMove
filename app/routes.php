@@ -19,13 +19,22 @@ Flight::map('notFound', function () {
     Flight::render("erreurs/404", array("message" => "La page demandee n'existe pas."));
 });
 
+$auditLogRepo = new AuditLogRepository($pdo);
+
 $clientRepo = new ClientRepository($pdo);
-$clientController = new ClientController($clientRepo);
+$clientController = new ClientController($clientRepo, $auditLogRepo);
+
 $trajetRepo = new TrajetRepository($pdo);
 $trajetController = new TrajetController($trajetRepo);
-$orderRepo = new OrderRepository($pdo);
-$orderController = new OrderController($orderRepo);
 
+$orderRepo = new OrderRepository($pdo);
+$orderController = new OrderController($orderRepo, $auditLogRepo);
+
+$userRepository    = new UserRepository($pdo);
+$passwordResetRepo = new PasswordResetRepository($pdo);
+$authController    = new AuthController($userRepository, $passwordResetRepo, $auditLogRepo);
+
+// === Routes ===
 Flight::route('GET /', function () use ($trajetController) {
     $trajetController->listerTrajets();
 });
@@ -133,11 +142,7 @@ Flight::route('POST /clients/@id:[0-9]+/delete', function ($id) use ($clientCont
     $clientController->delete($id);
 });
 
-$userRepository    = new UserRepository($pdo);
-$passwordResetRepo = new PasswordResetRepository($pdo);
-$auditLogRepo      = new AuditLogRepository($pdo);
-$authController    = new AuthController($userRepository, $passwordResetRepo, $auditLogRepo);
-
+// Auth
 Flight::route('GET /inscription', [$authController, 'registerForm']);
 Flight::route('POST /inscription', [$authController, 'register']);
 Flight::route('GET /connexion', [$authController, 'loginForm']);
@@ -148,8 +153,6 @@ Flight::route('GET /mot-de-passe-oublie', [$authController, 'showForgotPassword'
 Flight::route('POST /mot-de-passe-oublie', [$authController, 'handleForgotPassword']);
 
 Flight::route('GET /reinitialiser-mot-de-passe', [$authController, 'showResetPassword']);
-Flight::route('POST /reinitialiser-mot-de-passe', [$authController, 'handleResetPassword']);
-
 Flight::route('POST /reinitialiser-mot-de-passe', [$authController, 'handleResetPassword']);
 
 Flight::route('GET /verifier-email', [$authController, 'verifyEmail']);

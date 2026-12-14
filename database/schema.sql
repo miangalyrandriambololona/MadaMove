@@ -98,3 +98,5 @@ CREATE TABLE IF NOT EXISTS AuditLog (
 CREATE INDEX IF NOT EXISTS idx_auditlog_action ON AuditLog(action);
 CREATE INDEX IF NOT EXISTS idx_auditlog_user_id ON AuditLog(user_id);
 CREATE INDEX IF NOT EXISTS idx_auditlog_created_at ON AuditLog(created_at);
+
+ALTER TABLE clients ADD COLUMN deleted_at TEXT NULL;
